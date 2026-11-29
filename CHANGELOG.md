@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Entity names set before Home Assistant 2026.11 are kept.** Earlier versions of this integration made Home Assistant forget them at the first restart. Install this version before upgrading Home Assistant to 2026.11. Names already forgotten can't be brought back. Removing the integration and adding it again also forgets them for good. (#403)
+- **Entity names set before Home Assistant 2026.11 are kept.** Earlier versions of this integration made Home Assistant forget them when it first starts on 2026.11. Install this version before upgrading Home Assistant to 2026.11. Names already forgotten can't be brought back. Removing the integration and adding it again also forgets them for good. (#403)
 
 ### Changed
 
