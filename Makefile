@@ -1,6 +1,6 @@
 # Makefile for MELCloud Home Integration
 
-.PHONY: help install lint format format-check type-check test test-api test-build test-ensure-images test-integration test-e2e test-ha pre-commit clean dev-up dev-down dev-restart dev-reset dev-reset-full dev-logs dev-rebuild deploy deploy-test deploy-watch version-patch version-minor version-major release
+.PHONY: help install lint format format-check type-check test test-api test-build test-ensure-images test-integration test-integration-ha test-e2e test-ha pre-commit clean dev-up dev-down dev-restart dev-reset dev-reset-full dev-logs dev-rebuild deploy deploy-test deploy-watch version-patch version-minor version-major release
 
 help:  ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -60,6 +60,16 @@ test-integration-floor: test-ensure-images  ## Integration tests on the hacs.jso
 	docker compose -f docker-compose.test.yml run --rm integration-tests-floor \
 		sh -c "uv pip install 'pytest-homeassistant-custom-component==0.13.269' 'pycares<5' && \
 		       uv run --no-sync pytest tests/integration/ -q --no-cov"
+	docker compose -f docker-compose.test.yml down
+
+# Integration tests on any pytest-homeassistant version, betas included, e.g.
+# `make test-integration-ha HA=2026.12.0b2`. The conftest deprecation guard
+# fails the run if that HA logs a new deprecation for this integration.
+test-integration-ha: test-ensure-images  ## Integration tests on a chosen HA version (HA=2026.12.0b2)
+	@test -n "$(HA)" || { echo "usage: make test-integration-ha HA=<pytest-homeassistant version>"; exit 1; }
+	docker compose -f docker-compose.test.yml run --rm --no-deps integration-tests \
+		sh -c "uv pip install --prerelease=allow 'pytest-homeassistant==$(HA)' && \
+		       uv run --no-sync pytest tests/integration/ -p no:respx -q --no-cov"
 	docker compose -f docker-compose.test.yml down
 
 test-e2e: test-ensure-images  ## E2E tests only
