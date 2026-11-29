@@ -12,7 +12,7 @@ Releases follow GitHub Flow with branch protection. All changes must go through 
 
 ### Before any release: test the next Home Assistant beta
 
-Home Assistant deprecates something integrations use in most monthly releases (2026.11 needed v2.6.4). CI only tests the newest stable HA, because Dependabot doesn't bump `ci/latest-ha/requirements.txt` to betas. Before a standard, beta or graduation release, check PyPI for a `pytest-homeassistant` beta of the next HA version (betas usually appear in the last week of the month) and run the integration suite against it:
+Home Assistant deprecates something integrations use in most monthly releases (2026.11 needed v2.6.4). PR checks only test the newest stable HA, because Dependabot doesn't bump `ci/latest-ha/requirements.txt` to betas. The weekly `HA Beta` workflow (`.github/workflows/ha-beta.yml`) runs the integration suite on the newest beta of the next HA version every Thursday, and GitHub emails you when it fails. Before a standard, beta or graduation release, check its latest run is green, or run the same test locally against the newest beta on PyPI:
 
 ```bash
 make test-integration-ha HA=2026.12.0b2
