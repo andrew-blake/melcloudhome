@@ -48,7 +48,7 @@ jobs:
           HA: ${{ steps.find.outputs.ha }}
         run: |
           echo "Testing pytest-homeassistant==$HA"
-          make test-integration-ha HA="$HA"
+          make test-integration HA="$HA"
 
       - name: No beta ahead of stable
         if: steps.find.outputs.ha == ''
