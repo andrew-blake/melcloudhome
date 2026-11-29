@@ -10,6 +10,16 @@ This document describes the release process for MELCloud Home integration, inclu
 
 Releases follow GitHub Flow with branch protection. All changes must go through pull requests.
 
+### Before any release: test the next Home Assistant beta
+
+A Home Assistant release can deprecate or break something this integration uses: 2026.11 deprecated the temperature APIs the climate and water heater entities used (#400), which v2.6.4 fixed. PR checks only test the newest stable HA, because Dependabot doesn't bump `ci/latest-ha/requirements.txt` to betas. The weekly `HA Beta` workflow (`.github/workflows/ha-beta.yml`) runs the integration suite on the newest beta of the next HA version every Thursday, and GitHub emails you when it fails. Before a standard, beta or graduation release, check its latest run is green, or run the same test locally against the newest beta on PyPI:
+
+```bash
+make test-integration-ha HA=2026.12.0b2
+```
+
+The deprecation guard in `tests/integration/conftest.py` fails the run if that HA logs a deprecation for this integration. If it fails, fix the deprecation before you release, or put the fix in this release. If no beta is out yet, skip this check.
+
 ### Step-by-Step Process
 
 ```bash

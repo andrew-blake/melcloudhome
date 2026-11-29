@@ -1,0 +1,55 @@
+name: HA Beta
+
+# Weekly run of the integration suite on the next Home Assistant beta, so a
+# new deprecation or breakage shows up before that HA ships. The conftest
+# deprecation guard fails the run on a new deprecation. Not a PR check: a
+# beta can break for HA's own reasons.
+
+on:
+  schedule:
+    - cron: "0 6 * * 4" # Thursday, the day after HA usually cuts a beta
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-beta:
+    name: Integration Tests (next HA beta)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Find the newest beta of the next HA release
+        id: find
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, re, urllib.request
+          data = json.load(urllib.request.urlopen("https://pypi.org/pypi/pytest-homeassistant/json"))
+          year, month = map(int, data["info"]["version"].split(".")[:2])
+          betas = [
+              (int(m[1]), int(m[2]), int(m[3]), v)
+              for v in data["releases"]
+              if (m := re.fullmatch(r"(\d+)\.(\d+)\.0b(\d+)", v))
+          ]
+          newer = [b for b in betas if (b[0], b[1]) > (year, month)]
+          print(f"ha={max(newer)[3] if newer else ''}")
+          EOF
+
+      - name: Run integration tests on the beta
+        if: steps.find.outputs.ha != ''
+        env:
+          HA: ${{ steps.find.outputs.ha }}
+        run: |
+          echo "Testing pytest-homeassistant==$HA"
+          make test-integration-ha HA="$HA"
+
+      - name: No beta ahead of stable
+        if: steps.find.outputs.ha == ''
+        run: echo "No beta of a newer HA release on PyPI; nothing to test."
