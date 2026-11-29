@@ -46,6 +46,7 @@ make test-build                  # Build Docker test images (after dep changes o
 make test-api                    # API unit tests (VCR, no Docker)
 make test-integration            # Integration tests on latest HA (Docker, Py 3.14, mocked API)
 make test-integration-floor      # Same suite on the hacs.json HA floor (Py 3.13)
+make test-integration HA=<v>     # Same suite on any HA version, betas included
 make test-e2e                    # E2E tests (Docker, mock server)
 make test                        # All tests with coverage
 ```

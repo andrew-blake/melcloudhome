@@ -2,6 +2,7 @@
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/release/andrew-blake/melcloudhome.svg)](https://github.com/andrew-blake/melcloudhome/releases)
+[![Installs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.melcloudhome.total&label=installs&color=41BDF5)](https://analytics.home-assistant.io/custom_integrations.json)
 ![License](https://img.shields.io/github/license/andrew-blake/melcloudhome.svg)
 [![Test](https://github.com/andrew-blake/melcloudhome/workflows/Test/badge.svg)](https://github.com/andrew-blake/melcloudhome/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/andrew-blake/melcloudhome/graph/badge.svg?token=WW97CHORNS)](https://codecov.io/gh/andrew-blake/melcloudhome)
@@ -12,7 +13,7 @@ Home Assistant custom integration for **MELCloud Home**.
 
 ## What's New in v2.7.0
 
-**Entity names set before Home Assistant 2026.11 are kept.** Home Assistant 2026.11 puts the device name in front of entity names, and saves the earlier name of any renamed entity. Earlier versions of this integration made Home Assistant forget those saved names at the first restart ([#403](https://github.com/andrew-blake/melcloudhome/issues/403)). Install this version before upgrading Home Assistant to 2026.11. Names already forgotten can't be brought back.
+**Entity names set before Home Assistant 2026.11 are kept.** Home Assistant 2026.11 puts the device name in front of entity names, and saves the earlier name of any renamed entity. Earlier versions of this integration made Home Assistant forget those saved names when it first starts on 2026.11 ([#403](https://github.com/andrew-blake/melcloudhome/issues/403)). Install this version before upgrading Home Assistant to 2026.11. Names already forgotten can't be brought back.
 
 **New devices are named after the unit in the MELCloud Home account.** Home Assistant builds their entity IDs from the chosen area, the device name and the entity name. Existing entity IDs don't change, so automations keep working.
 
