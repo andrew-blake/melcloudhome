@@ -1351,15 +1351,14 @@ class MockMELCloudServer:
                 points.append({"X": hour.isoformat(), "Y": value})
                 hour += timedelta(hours=1)
             points.sort(key=lambda p: p["X"])
-            if points and points[-1]["X"] == day_end.isoformat():
-                points.pop()  # re-added below as the final point
-            final = (
-                now_local.isoformat(timespec="microseconds") + "0"
-                if is_today
-                else day_end.isoformat()
-            )
-            if day_start <= now_local:
-                points.append({"X": final, "Y": value})
+            # A past day already ends on the next-midnight carry-forward (== To).
+            if is_today:  # today ends in a "now" echo instead
+                points.append(
+                    {
+                        "X": now_local.isoformat(timespec="microseconds") + "0",
+                        "Y": value,
+                    }
+                )
             return points
 
         # Check if device has outdoor sensor (Living Room AC has it, Bedroom doesn't)

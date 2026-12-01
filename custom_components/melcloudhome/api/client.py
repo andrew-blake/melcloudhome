@@ -382,8 +382,8 @@ class MELCloudHomeClient:
         stayed in the lookback. Transport failures still raise from the caller,
         so a 500 stays distinguishable from "no reading" (issue #251).
         """
-        if to is None and data and isinstance(data[-1], dict):
-            to = data[-1].get("x")
+        if to is None and data:
+            to = get_key(data[-1], "x")
         try:
             echo: datetime | None = datetime.fromisoformat(str(to)).replace(tzinfo=None)
         except ValueError:
@@ -393,8 +393,8 @@ class MELCloudHomeClient:
 
         for point in data:
             try:
-                recorded_at = point.get("x")
-                value = point.get("y")
+                recorded_at = get_key(point, "x")
+                value = get_key(point, "y")
                 if recorded_at is None or value is None:
                     continue
                 local = datetime.fromisoformat(str(recorded_at))
@@ -446,10 +446,9 @@ class MELCloudHomeClient:
         stamped at fetch time for today, or the next midnight for a past day.
         The ATA caller therefore passes drop_final=True, which drops the final
         point by position and keeps the on-the-hour rule for the rest (ADR-031).
-        The ATW comfort-graph caller keeps ADR-029's "to" match. The report keys
-        ("datasets", "label", "data", "to") are read case-insensitively on both
-        paths; the points' "x"/"y" only on the drop_final path, because the ATW
-        responses have not changed casing.
+        The ATW comfort-graph caller keeps ADR-029's "to" match. Every key,
+        including each point's "x"/"y", is read case-insensitively on both
+        paths, so ATW keeps reading if comfort-graph gets the same change.
 
         Args:
             response: Trendsummary API response (list or dict)
@@ -471,13 +470,11 @@ class MELCloudHomeClient:
         for dataset in get_key(report, "datasets") or []:
             if "OUTDOOR_TEMPERATURE" not in (get_key(dataset, "label") or ""):
                 continue
-            points = get_key(dataset, "data") or []
-            if not drop_final:
-                return self._latest_genuine_reading(points, tz, get_key(report, "to"))
             # to=None makes _latest_genuine_reading treat the final point as
             # the echo, so it is dropped by position (empty series -> None).
-            normalised = [{"x": get_key(p, "x"), "y": get_key(p, "y")} for p in points]
-            return self._latest_genuine_reading(normalised, tz, None)
+            to = None if drop_final else get_key(report, "to")
+            points = get_key(dataset, "data") or []
+            return self._latest_genuine_reading(points, tz, to)
         return None  # No outdoor temp dataset found
 
     def _report_params(self, unit_id: str, lookback: timedelta) -> dict[str, str]:

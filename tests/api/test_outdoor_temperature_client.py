@@ -275,6 +275,25 @@ class TestParseTrendsummaryCurrentShape:
         )
 
 
+def test_atw_comfort_graph_pascal_case_points_parse_like_camel_case() -> None:
+    # If comfort-graph gets trendsummary's PascalCase change, ATW must keep
+    # reading: same points, same to-echo rule (ADR-029), only the casing differs.
+    response = {
+        "To": "2026-12-01T18:00:00",
+        "Datasets": [
+            {
+                "Label": OUTDOOR_LABEL,
+                "Data": [
+                    {"X": "2026-12-01T17:12:26", "Y": 6.5},
+                    {"X": "2026-12-01T18:00:00", "Y": 6.5},
+                ],
+            }
+        ],
+    }
+    reading = MELCloudHomeClient()._parse_outdoor_temp(response, UTC)
+    assert reading == (6.5, datetime(2026, 12, 1, 17, 12, 26, tzinfo=UTC))
+
+
 def test_get_key_is_case_insensitive() -> None:
     assert get_key({"Datasets": 1}, "datasets") == 1
     assert get_key({"datasets": 1}, "Datasets") == 1
