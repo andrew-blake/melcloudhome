@@ -39,7 +39,7 @@ from .const_shared import (
 from .exceptions import ApiError, AuthenticationError, ServiceUnavailableError
 from .models import UserContext
 from .pacing import RequestPacer
-from .parsing import Reading, parse_api_timestamp
+from .parsing import Reading, get_key, parse_api_timestamp
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -414,7 +414,11 @@ class MELCloudHomeClient:
         return Reading(value_newest, recorded_at_newest)
 
     def _parse_outdoor_temp(
-        self, response: dict[str, Any] | list, tz: tzinfo = UTC
+        self,
+        response: dict[str, Any] | list,
+        tz: tzinfo = UTC,
+        *,
+        drop_final: bool = False,
     ) -> Reading | None:
         """Extract outdoor temperature and its timestamp from trendsummary response.
 
@@ -434,6 +438,15 @@ class MELCloudHomeClient:
         repeats and an echo of the query's "to". _latest_genuine_reading holds
         the rule that separates those from real readings (ADR-029).
 
+        trendsummary changed on 2026-11-30: keys are PascalCase ("Datasets",
+        "Label", "Data", "X", "Y") on most accounts, and every dataset ends in
+        a synthetic point that does NOT equal the response's "To": a "now" echo
+        stamped at fetch time for today, or the next midnight for a past day.
+        The ATA caller therefore passes drop_final=True, which drops the final
+        point by position and keeps the on-the-hour rule for the rest (ADR-031).
+        The ATW comfort-graph caller keeps ADR-029's "to" match. Keys are read
+        case-insensitively on both paths.
+
         Args:
             response: Trendsummary API response (list or dict)
 
@@ -448,12 +461,16 @@ class MELCloudHomeClient:
         """
         # Mobile BFF wraps the report in a list
         report = response[0] if isinstance(response, list) and response else response
-        datasets = report.get("datasets", []) if isinstance(report, dict) else []
-        to = report.get("to") if isinstance(report, dict) else None
-        for dataset in datasets:
-            label = dataset.get("label", "")
-            if "OUTDOOR_TEMPERATURE" in label:
-                return self._latest_genuine_reading(dataset.get("data", []), tz, to)
+        for dataset in get_key(report, "datasets") or []:
+            if "OUTDOOR_TEMPERATURE" not in (get_key(dataset, "label") or ""):
+                continue
+            points = get_key(dataset, "data") or []
+            if not drop_final:
+                return self._latest_genuine_reading(points, tz, get_key(report, "to"))
+            # to=None makes _latest_genuine_reading treat the final point as
+            # the echo, so it is dropped by position (empty series -> None).
+            normalised = [{"x": get_key(p, "x"), "y": get_key(p, "y")} for p in points]
+            return self._latest_genuine_reading(normalised, tz, None)
         return None  # No outdoor temp dataset found
 
     def _report_params(self, unit_id: str, lookback: timedelta) -> dict[str, str]:

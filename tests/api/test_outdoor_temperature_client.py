@@ -2,12 +2,13 @@
 
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from freezegun import freeze_time
 
 from custom_components.melcloudhome.api.client import MELCloudHomeClient
-from custom_components.melcloudhome.api.parsing import parse_api_timestamp
+from custom_components.melcloudhome.api.parsing import get_key, parse_api_timestamp
 
 
 class TestParseOutdoorTemp:
@@ -167,6 +168,117 @@ class TestParseOutdoorTemp:
         result = client._parse_outdoor_temp(response)
 
         assert result is None
+
+
+OUTDOOR_LABEL = "REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.OUTDOOR_TEMPERATURE"
+
+
+def _pascal_report(points: list[dict[str, Any]], frm: str, to: str) -> list:
+    """Trendsummary body in the shape the mobile API returns since 2026-11-30."""
+    return [
+        {
+            "ReportPeriod": 0,
+            "From": frm,
+            "To": to,
+            "Datasets": [
+                {"Id": "room_temperature", "Label": "x.ROOM_TEMPERATURE", "Data": []},
+                {"Id": "outside_temperature", "Label": OUTDOOR_LABEL, "Data": points},
+            ],
+        }
+    ]
+
+
+# Today's response, fetched 17:46 unit-local: two genuine readings, hourly
+# carry-forwards, and a final "now" echo that is NOT the top-level To.
+TODAY_POINTS = [
+    {"X": "2026-12-01T05:29:14.325", "Y": 13},
+    {"X": "2026-12-01T05:30:14.324", "Y": 12},
+    {"X": "2026-12-01T17:00:00", "Y": 12},
+    {"X": "2026-12-01T17:46:43.3116483", "Y": 12},
+]
+
+
+class TestParseTrendsummaryCurrentShape:
+    """trendsummary since 2026-11-30: PascalCase keys, final point synthetic."""
+
+    def test_pascal_case_today_response_drops_now_echo(self):
+        response = _pascal_report(
+            TODAY_POINTS, "2026-12-01T00:00:00", "2026-12-02T00:00:00"
+        )
+        reading = MELCloudHomeClient()._parse_outdoor_temp(
+            response, UTC, drop_final=True
+        )
+        assert reading == (12.0, datetime(2026, 12, 1, 5, 30, 14, 324000, tzinfo=UTC))
+
+    def test_stamps_are_read_in_the_units_zone(self):
+        response = _pascal_report(
+            TODAY_POINTS, "2026-12-01T00:00:00", "2026-12-02T00:00:00"
+        )
+        reading = MELCloudHomeClient()._parse_outdoor_temp(
+            response, ZoneInfo("Europe/Helsinki"), drop_final=True
+        )
+        assert reading is not None
+        assert reading.recorded_at == datetime(
+            2026, 12, 1, 3, 30, 14, 324000, tzinfo=UTC
+        )
+
+    def test_pascal_case_past_day_drops_next_midnight(self):
+        # Shape of a past day: final point == To == the next midnight.
+        points = [
+            {"X": "2026-11-27T05:15:30.451", "Y": 3},
+            {"X": "2026-11-27T05:21:30.84", "Y": 2},
+            {"X": "2026-11-27T23:00:00", "Y": 2},
+            {"X": "2026-11-28T00:00:00", "Y": 2},
+        ]
+        response = _pascal_report(points, "2026-11-27T00:00:00", "2026-11-28T00:00:00")
+        reading = MELCloudHomeClient()._parse_outdoor_temp(
+            response, UTC, drop_final=True
+        )
+        assert reading == (2.0, datetime(2026, 11, 27, 5, 21, 30, 840000, tzinfo=UTC))
+
+    def test_camel_case_response_parses_identically_with_drop_final(self):
+        # The casing change rolled out unevenly (home-assistant/core#195735).
+        response = [
+            {
+                "from": "2026-12-01T00:00:00",
+                "to": "2026-12-02T00:00:00",
+                "datasets": [
+                    {
+                        "label": OUTDOOR_LABEL,
+                        "data": [{"x": p["X"], "y": p["Y"]} for p in TODAY_POINTS],
+                    }
+                ],
+            }
+        ]
+        reading = MELCloudHomeClient()._parse_outdoor_temp(
+            response, UTC, drop_final=True
+        )
+        assert reading == (12.0, datetime(2026, 12, 1, 5, 30, 14, 324000, tzinfo=UTC))
+
+    def test_now_echo_alone_is_not_a_reading(self):
+        points = [
+            {"X": "2026-12-01T17:00:00", "Y": 12},
+            {"X": "2026-12-01T17:46:43.3116483", "Y": 12},
+        ]
+        response = _pascal_report(points, "2026-12-01T00:00:00", "2026-12-02T00:00:00")
+        assert (
+            MELCloudHomeClient()._parse_outdoor_temp(response, UTC, drop_final=True)
+            is None
+        )
+
+    def test_empty_outdoor_series_returns_none(self):
+        response = _pascal_report([], "2026-12-01T00:00:00", "2026-12-02T00:00:00")
+        assert (
+            MELCloudHomeClient()._parse_outdoor_temp(response, UTC, drop_final=True)
+            is None
+        )
+
+
+def test_get_key_is_case_insensitive() -> None:
+    assert get_key({"Datasets": 1}, "datasets") == 1
+    assert get_key({"datasets": 1}, "Datasets") == 1
+    assert get_key({}, "x") is None
+    assert get_key(None, "x") is None
 
 
 @freeze_time("2026-02-03 12:30:45", real_asyncio=True)

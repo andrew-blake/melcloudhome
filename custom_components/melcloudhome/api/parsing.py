@@ -6,6 +6,7 @@ proper type conversion.
 """
 
 import logging
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta, tzinfo
 from itertools import pairwise
 from typing import Any, NamedTuple
@@ -155,6 +156,19 @@ def parse_energy_report(
                     }
                 )
     return result
+
+
+def get_key(mapping: Any, key: str) -> Any:
+    """Return mapping[key] matched case-insensitively, or None.
+
+    The trendsummary report switched to PascalCase keys on 2026-11-30, rolled
+    out unevenly across accounts (home-assistant/core#195735), so both casings
+    must read the same. None also when `mapping` is not a Mapping.
+    """
+    if not isinstance(mapping, Mapping):
+        return None
+    folded = key.casefold()
+    return next((v for k, v in mapping.items() if str(k).casefold() == folded), None)
 
 
 def strip_line_breaks(value: object) -> str:
