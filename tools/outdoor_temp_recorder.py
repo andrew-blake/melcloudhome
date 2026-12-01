@@ -4,8 +4,8 @@ Long-running recorder for outdoor-temperature integrity investigations
 (issues #152, #171 and the trendsummary synthetic-point bug). Every
 --interval-minutes, polls:
 
-  - trendsummary (period=Hourly, last --lookback-hours) for each ATA unit
-  - trendsummary (period=Daily, same window) for each ATA unit
+  - trendsummary (period=Hourly, today) for each ATA unit
+  - trendsummary (period=Daily, same day) for each ATA unit
   - /context once, to read the first ATW unit's native OutdoorTemperature
     field (a control group: this field doesn't go through the trendsummary
     report endpoint at all, so if it ALSO shows query-time-echoed values, the
@@ -49,6 +49,7 @@ REPO_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT / "custom_components" / "melcloudhome"))
 from api.client import MELCloudHomeClient  # noqa: E402
 from api.const_shared import API_REPORT_TRENDSUMMARY  # noqa: E402
+from api.parsing import get_key  # noqa: E402
 
 
 def slugify(name: str) -> str:
@@ -93,20 +94,21 @@ def append_rows(path, fieldnames, rows):
         w.writerows(rows)
 
 
-async def query_trendsummary(client, unit_id, period, lookback_hours):
-    now = datetime.now(UTC)
-    from_time = now - timedelta(hours=lookback_hours)
-    params = {
-        "unitId": unit_id,
-        "period": period,
-        "from": from_time.strftime("%Y-%m-%dT%H:%M:%S.0000000"),
-        "to": now.strftime("%Y-%m-%dT%H:%M:%S.0000000"),
-    }
+async def query_trendsummary(client, unit_id, period):
+    """Today's outdoor points; the server returns the whole local day (ADR-031)."""
+    # ponytail: UTC date. For the Europe/London units this has recorded it is
+    # the local date except 00:00-01:00 during BST, when it names yesterday;
+    # pass each unit's zone if that hour or another zone matters.
+    params = client._trendsummary_day_params(unit_id, datetime.now(UTC).date())
+    params["period"] = period
     response = await client._api_request("GET", API_REPORT_TRENDSUMMARY, params=params)
     report = response[0] if isinstance(response, list) and response else response
-    for ds in report.get("datasets", []) if isinstance(report, dict) else []:
-        if "OUTDOOR_TEMPERATURE" in ds.get("label", ""):
-            return ds.get("data", [])
+    for ds in get_key(report, "datasets") or []:
+        if "OUTDOOR_TEMPERATURE" in (get_key(ds, "label") or ""):
+            return [
+                {"x": get_key(p, "x"), "y": get_key(p, "y")}
+                for p in get_key(ds, "data") or []
+            ]
     return []
 
 
@@ -124,7 +126,7 @@ def find_atw_control_value(context_raw):
     return None
 
 
-async def poll_once(client, units, out_dir, ha_url, ha_token, insecure, lookback_hours):
+async def poll_once(client, units, out_dir, ha_url, ha_token, insecure):
     poll_time = datetime.now(UTC).isoformat()
 
     # ATW control group via raw /context
@@ -145,7 +147,7 @@ async def poll_once(client, units, out_dir, ha_url, ha_token, insecure, lookback
     for label, unit_id in units.items():
         for period in ("Hourly", "Daily"):
             try:
-                data = await query_trendsummary(client, unit_id, period, lookback_hours)
+                data = await query_trendsummary(client, unit_id, period)
             except Exception as e:
                 print(f"  [warn] {label} {period} failed: {e}")
                 data = []
@@ -207,7 +209,6 @@ async def main():
         description="Outdoor temperature integrity recorder"
     )
     parser.add_argument("--interval-minutes", type=float, default=5.0)
-    parser.add_argument("--lookback-hours", type=float, default=24.0)
     parser.add_argument(
         "--duration-hours",
         type=float,
@@ -268,7 +269,6 @@ async def main():
                     ha_url,
                     ha_token,
                     args.insecure,
-                    args.lookback_hours,
                 )
                 print(f"poll {poll_num} @ {poll_time} -> ok")
             except Exception as e:
