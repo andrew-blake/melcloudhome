@@ -106,13 +106,16 @@ stands independently of this change.
 
 Report timestamps are naive wall-clock times in the **unit's own timezone**, which
 `/context` reports per unit as an IANA name (`timeZone`, e.g. `Europe/Stockholm`).
-`parse_api_timestamp` converts them to UTC using that zone, and `_report_params`
-builds `from`/`to` in it. The stamps carry 9 fractional digits
+`parse_api_timestamp` converts them to UTC using that zone. `_report_params` sends
+a UTC window whose bounds end in `Z`; the explicit offset makes the server convert
+them to the unit's local time. ATA `trendsummary` is the exception: its request
+names one unit-local day with bounds that carry no `Z`
+([ADR-031](031-trendsummary-one-local-day.md)). The stamps carry 9 fractional digits
 (`2026-01-14 12:48:44.047000000`), which `datetime.fromisoformat` parses as-is from
 Python 3.11, so no truncation guard is needed.
 
 This matters twice over. The server compares the naive `from`/`to` strings it
-receives against locally-stamped rows, so a UTC window silently drops the most
+receives against locally-stamped rows, so a naive UTC window silently drops the most
 recent offset-hours of data; and a local stamp read as UTC computes an age that
 is offset-hours too young. Together they made a reading at least offset-hours old
 present as current — the exact failure this ADR exists to prevent.

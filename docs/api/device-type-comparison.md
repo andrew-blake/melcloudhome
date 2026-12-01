@@ -262,7 +262,10 @@ Increments:    0.5°C or 1°C (if hasHalfDegrees)
 ### Query Pattern Difference
 
 Neither device type polls per-measure telemetry any more. Both read their time series from
-`/report/v1/` endpoints, which share a parameter shape.
+`/report/v1/` endpoints, which take the same four parameters. The bounds differ:
+`internaltemperatures` and `comfort-graph` take a UTC window whose bounds end in `Z`, while
+ATA `trendsummary` names one unit-local day with bounds that carry no `Z` or offset
+([ADR-031](../decisions/031-trendsummary-one-local-day.md)).
 
 **Air-to-Air** — outdoor temperature only; live state comes from `/context`:
 ```

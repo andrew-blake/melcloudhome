@@ -717,9 +717,16 @@ Returns historical temperature data for chart display. Used by integration to fe
 - `from` - Start datetime (ISO 8601: `YYYY-MM-DDTHH:MM:SS.0000000`)
 - `to` - End datetime (ISO 8601: `YYYY-MM-DDTHH:MM:SS.0000000`)
 
-**Note:** With `period=Daily` the API ignores `from`/`to` and returns all available historical data (observed: 200+ datapoints spanning several weeks). With `period=Hourly` the API honours the requested window, so idle units that haven't run inside the window return no genuine readings. Wider windows work but get slow past ~72h-96h and can return a genuine `500` at 7 days/168h — see Integration Usage below for the window this integration actually uses.
+**Note:** With `period=Daily` the API ignores `from`/`to` and returns all available historical data (observed: 200+ datapoints spanning several weeks). With `period=Hourly` the API returns the whole unit-local day that contains `from`, whatever the hour in `from` and whatever `to` says. A unit that has not run on that day returns no genuine readings for it.
 
-**Datapoint semantics (verified against prod, 2026-07-28):** responses mix two kinds of points. Genuine unit readings appear only under `period=Hourly` and carry the unit's actual upload time with arbitrary seconds (e.g. `07:15:24`). Synthetic chart points pad the series: hourly repeats of the last value stamped `HH:00:00`, and a final point stamped with the query's `to` in the unit's local time, which the response also carries as its top-level `to` field. Seconds alone do not separate the two kinds: a unit's upload phase drifts, and genuine readings can sit on `:00` seconds for hours (issue #394, ADR-029). `period=Daily` returns _only_ 30-minute bucket aggregates plus the `to`-echo — no genuine reading timestamps — and its latest value can diverge from the unit's actual latest reading. The `to`-echo means the last datapoint's timestamp always looks fresh regardless of how stale the data is. A separate Daily-only artifact was observed twice (2026-06-24 and 2026-07-25) where the freshest label led the query time by up to an hour during 00:00–01:00 BST — consistent with local-time bucket labels read as UTC. That mechanism is now confirmed: report timestamps are stamped in the unit's own timezone (2026-08-24, see [ADR-022](../decisions/022-reading-provenance.md)), and a `Europe/London` unit under BST leads a UTC-read label by exactly the hour observed. The integration only uses `Hourly` genuine readings and converts them with the unit's zone, so the artifact cannot recur.
+**How the window works (`period=Hourly`, mobile API, measured 2026-12-01, [ADR-031](../decisions/031-trendsummary-one-local-day.md)):**
+
+1. The server returns the whole unit-local day that contains `from`: from local 00:00 up to now for today, or to the next midnight for a past day. It ignores the hour in `from` and it ignores `to`. A request "from 12:00" still returns a reading taken at 05:30 that morning.
+2. `from` therefore only names the day.
+3. The integration sets `from` to the day's local noon. Noon is 12 hours from either midnight, so the named day is the same whether the server reads the naive bound as unit-local time or as UTC. For a UTC-5 unit, noon read as UTC is 07:00 local on the same date, while midnight read as UTC would be 19:00 on the previous day. This holds for any offset under 12 hours.
+4. The bounds must carry no `Z` or offset. A bound with an offset returns HTTP 500 on every uncached request (15 of 15). Naive bounds returned 200 (17 of 17).
+
+**Datapoint semantics (verified against prod, 2026-07-28):** responses mix two kinds of points. Genuine unit readings appear only under `period=Hourly` and carry the unit's actual upload time with arbitrary seconds (e.g. `07:15:24`). Synthetic chart points pad the series: hourly repeats of the last value stamped `HH:00:00`, and a final point that depends on the day requested (re-measured 2026-12-01). For today it is a "now" echo stamped at fetch time with 7 fractional digits (e.g. `19:13:56.0274407`), which does not equal the response's top-level `To` (the next midnight). For a past day it is the next midnight, which equals `To`. Seconds alone do not separate the two kinds: a unit's upload phase drifts, and genuine readings can sit on `:00` seconds for hours (issue #394, ADR-029). `period=Daily` returns _only_ 30-minute bucket aggregates plus the `to`-echo — no genuine reading timestamps — and its latest value can diverge from the unit's actual latest reading. Today's echo means the last datapoint's timestamp always looks fresh regardless of how stale the data is. A separate Daily-only artifact was observed twice (2026-06-24 and 2026-07-25) where the freshest label led the query time by up to an hour during 00:00–01:00 BST — consistent with local-time bucket labels read as UTC. That mechanism is now confirmed: report timestamps are stamped in the unit's own timezone (2026-08-24, see [ADR-022](../decisions/022-reading-provenance.md)), and a `Europe/London` unit under BST leads a UTC-read label by exactly the hour observed. The integration only uses `Hourly` genuine readings and converts them with the unit's zone, so the artifact cannot recur.
 
 **Example Request:**
 
@@ -727,7 +734,9 @@ Returns historical temperature data for chart display. Used by integration to fe
 GET /report/v1/trendsummary?unitId=aaaaaaaa-aaaa-aaaa-aaaa-4c6fd61ac825&period=Daily&from=2026-02-02T12:30:00.0000000&to=2026-02-03T12:30:00.0000000
 ```
 
-**Response:**
+**Response (older camelCase shape):**
+
+Since 2026-11-30 the mobile API returns the same structure with PascalCase keys (`Datasets`, `Label`, `Data`, `X`, `Y`, `From`, `To`) on most accounts. The rollout is uneven: in home-assistant/core#195735 one install received both casings at different times. The integration reads the keys case-insensitively.
 
 ```json
 {
@@ -761,11 +770,12 @@ GET /report/v1/trendsummary?unitId=aaaaaaaa-aaaa-aaaa-aaaa-4c6fd61ac825&period=D
 **Integration Usage:**
 
 - Polled every 30 minutes (initial probe on startup, then periodic updates)
-- Uses `period=Hourly` with a 48h window and `to` truncated to whole minutes
-- Extracts the latest genuine reading (newest datapoint that is neither on the hour nor equal to the response's `to`) from the OUTDOOR_TEMPERATURE dataset — value and `last_reading` timestamp both come from that reading
+- Requests one unit-local day at a time with `period=Hourly`: today first, then yesterday only when today holds no genuine reading (up to two calls per unit per poll)
+- Sets `from` to the day's local noon and `to` to one hour later, both without `Z` or an offset; the day is chosen in the unit's `timeZone`, and yesterday is the previous calendar date
+- Extracts the latest genuine reading from the OUTDOOR_TEMPERATURE dataset: the final point is dropped by position, on-the-hour points are dropped, and the newest remaining point supplies both the value and the `last_reading` timestamp
 - The sensor entity is always created; it reads `unknown` until a genuine reading arrives (permanently for units that never report outdoor temperature)
-- Units idle for the whole 48h window return no genuine readings, and the coordinator keeps the previous value
-- 48h was chosen over the original 7-day window after live response-time measurements showed the wider window enters a slow zone past ~72h-96h and can hit a genuine `500` at 168h; 48h stays in the fast/flat zone (0.4s-2.4s) at the cost of some idle-unit tolerance
+- The reach is 24 to 48 hours, depending on the time of day: it runs back to yesterday's local midnight. When a unit has been idle since before then, neither day holds a genuine reading and the coordinator keeps the previous value
+- If either call fails, the error is raised, so a failure stays distinguishable from "no reading"
 
 **Notes:**
 

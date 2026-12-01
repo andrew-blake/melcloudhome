@@ -489,7 +489,8 @@ class MELCloudHomeClient:
         An explicit offset makes the server convert instead. Measured 2026-08-24
         on all three report endpoints: appending "Z" moved the newest returned
         reading forward by exactly the unit's own offset, and returned 200 every
-        time.
+        time. trendsummary has since stopped accepting an offset (HTTP 500) and
+        no longer uses this window: see get_outdoor_temperature and ADR-031.
 
         Do NOT "simplify" this to unit-local wall-clock time. That is what the
         vendor's own client sends, but it would put the unit's timezone on the
