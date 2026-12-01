@@ -45,7 +45,7 @@ A midnight bound names the wrong day under the UTC reading. A noon bound names d
 
 - **The response is a whole day and `to` is ignored.** Requests with `from` at 12:00, at 17:00 and at a future 22:00 all came back with `From` at 00:00. A window longer than a day returns no more data than a window inside the day.
 - **A bound with an offset returns HTTP 500 on every uncached request.** The server caches a response per unit and day for at least 90 seconds, and the cache ignores the format of the bounds. Every `Z` request that missed the cache failed (15 of 15). Naive requests succeeded (17 of 17, 5 of them cold).
-- **The keys are PascalCase on most accounts** (`Datasets`, `Label`, `Data`, `X`, `Y`, `From`, `To`). The rollout is uneven: in core#195735 one install received both casings at different times. `get_key` therefore reads the keys case-insensitively, in `_parse_outdoor_temp` and in the points it hands to `_latest_genuine_reading`.
+- **The keys are PascalCase on most accounts** (`Datasets`, `Label`, `Data`, `X`, `Y`, `From`, `To`). The rollout is uneven: in core#195735 one install received both casings at different times. On the `trendsummary` path, `get_key` therefore reads every key case-insensitively, including each point's `x` and `y`. The ATW `comfort-graph` path reads `datasets`, `label`, `data` and `to` case-insensitively and still reads each point's `x` and `y` in lowercase only, because the ATW responses have not changed casing.
 - **`_report_params` is unchanged.** `comfort-graph` and `internaltemperatures` still work with a UTC window whose bounds end in `Z`.
 
 ### 3. The final point is dropped by position, for trendsummary only
@@ -69,7 +69,7 @@ There is no third day.
 
 ## Consequences
 
-- **Up to two calls per ATA unit per 30-minute poll.** An idle unit costs two on every poll. ADR-021's per-restart count of one `trendsummary` call per ATA unit becomes up to two.
+- **Up to two calls per ATA unit per 30-minute poll.** An idle unit costs two on every poll. A unit without an outdoor sensor never returns a genuine reading, so it costs two calls on every poll, which is one more than the single call such a unit already cost per poll. Skipping yesterday's call when today's response has no outdoor dataset was considered and left out, because no response from a sensorless unit has been measured. ADR-021's per-restart count of one `trendsummary` call per ATA unit becomes up to two.
 - **The reach is 24 to 48 hours, depending on the time of day.** It runs back to yesterday's local midnight. A unit idle since before then yields no reading: the sensor keeps its previous value and `last_reading` shows its age (ADR-020, ADR-022).
 - **If the server stops appending the echo, the sensor runs one reading behind.** The newest genuine reading would be dropped as the final point. A test pins today's shape, so a change shows up when a new cassette is recorded.
 - **The unit's zone is on the request path for this endpoint.** A unit with no `timeZone` falls back to UTC (`resolve_unit_timezone`), so the client names the UTC date. For a unit east of UTC, that is the previous local day for the first offset-hours after local midnight. In that window the sensor shows yesterday's newest reading, and it corrects itself afterwards. No zoneless ATA unit has been seen, and no new warning is logged for one.

@@ -365,8 +365,10 @@ class MELCloudHomeClient:
         seconds == 0 rule (#224) threw away. The cost of the hour rule is a
         genuine reading landing exactly on HH:00:00, at most one an hour.
 
-        A response without "to" has its final point treated as the echo: every
-        measured response carries "to", and publishing an echo as a fresh
+        Called without "to", the final point is treated as the echo. The ATA
+        trendsummary caller does this on purpose, because its final point never
+        equals the response's "To" (ADR-031). For the ATW callers it is a
+        fallback: their responses carry "to", and publishing an echo as a fresh
         reading is the #224 failure, so losing one genuine point is the cheaper
         mistake.
 
@@ -444,11 +446,16 @@ class MELCloudHomeClient:
         stamped at fetch time for today, or the next midnight for a past day.
         The ATA caller therefore passes drop_final=True, which drops the final
         point by position and keeps the on-the-hour rule for the rest (ADR-031).
-        The ATW comfort-graph caller keeps ADR-029's "to" match. Keys are read
-        case-insensitively on both paths.
+        The ATW comfort-graph caller keeps ADR-029's "to" match. The report keys
+        ("datasets", "label", "data", "to") are read case-insensitively on both
+        paths; the points' "x"/"y" only on the drop_final path, because the ATW
+        responses have not changed casing.
 
         Args:
             response: Trendsummary API response (list or dict)
+            tz: the unit's timezone, in which the naive stamps are read
+            drop_final: drop each series' final point by position (ATA
+                trendsummary, ADR-031) instead of matching it against "to"
 
         Returns:
             A Reading (temperature in Celsius, UTC-aware datetime of the
