@@ -1,0 +1,690 @@
+interactions:
+- request:
+    body:
+      client_id: homemobile
+      code_challenge: GWTCg0JxHH_6o0UvYbKXQdvds2lmmWPgYusWJeR01Io
+      code_challenge_method: S256
+      redirect_uri: melcloudhome://
+      response_type: code
+      scope: openid profile email offline_access IdentityServerApi
+      state: oK1XfnZKChh7Sf_OFUA_iQ
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+    method: POST
+    uri: https://auth.melcloudhome.com/connect/par
+  response:
+    body:
+      string: '{"request_uri":"urn:ietf:params:oauth:request_uri:81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7","expires_in":600}'
+    headers:
+      Cache-Control:
+      - no-store, no-cache, max-age=0
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '133'
+      Content-Type:
+      - application/json; charset=UTF-8
+      Date:
+      - Tue, 01 Dec 2026 19:13:54 GMT
+      Pragma:
+      - no-cache
+      Server:
+      - Kestrel
+      apigw-requestid:
+      - HuFh8jSajoEEM1g=
+    status:
+      code: 201
+      message: Created
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Host:
+      - auth.melcloudhome.com
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+    method: GET
+    uri: https://auth.melcloudhome.com/connect/authorize?client_id=homemobile&request_uri=urn:ietf:params:oauth:request_uri:81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7
+  response:
+    body: {}
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:54 GMT
+      Location:
+      - https://auth.melcloudhome.com/Account/Login?ReturnUrl=%2Fconnect%2Fauthorize%2Fcallback%3Frequest_uri%3Durn%253Aietf%253Aparams%253Aoauth%253Arequest_uri%253A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7%26client_id%3Dhomemobile
+      Server:
+      - Kestrel
+      apigw-requestid:
+      - HuFh8i2SDoEEMnw=
+    status:
+      code: 302
+      message: Found
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Host:
+      - auth.melcloudhome.com
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+    method: GET
+    uri: https://auth.melcloudhome.com/Account/Login?ReturnUrl=/connect/authorize/callback?request_uri%3Durn%253Aietf%253Aparams%253Aoauth%253Arequest_uri%253A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7%26client_id%3Dhomemobile
+  response:
+    body: {}
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:54 GMT
+      Location:
+      - /ExternalLogin/Challenge?scheme=cognito-meu&returnUrl=%2Fconnect%2Fauthorize%2Fcallback%3Frequest_uri%3Durn%253Aietf%253Aparams%253Aoauth%253Arequest_uri%253A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7%26client_id%3Dhomemobile
+      Server:
+      - Kestrel
+      apigw-requestid:
+      - HuFh9h2kDoEEMbQ=
+    status:
+      code: 302
+      message: Found
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Host:
+      - auth.melcloudhome.com
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+    method: GET
+    uri: https://auth.melcloudhome.com/ExternalLogin/Challenge?scheme=cognito-meu&returnUrl=/connect/authorize/callback?request_uri%3Durn%253Aietf%253Aparams%253Aoauth%253Arequest_uri%253A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7%26client_id%3Dhomemobile
+  response:
+    body: {}
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:54 GMT
+      Location:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/oauth2/authorize?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https%3A%2F%2Fauth.melcloudhome.com%2Fsignin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+      Server:
+      - Kestrel
+      Set-Cookie:
+      - '***REDACTED***'
+      apigw-requestid:
+      - HuFh9i2sDoEEMnw=
+    status:
+      code: 302
+      message: Found
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Host:
+      - live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+    method: GET
+    uri: https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/oauth2/authorize?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+  response:
+    body: {}
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:54 GMT
+      Location:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+      Pragma:
+      - no-cache
+      Server:
+      - Server
+      Set-Cookie:
+      - '***REDACTED***'
+      Strict-Transport-Security:
+      - max-age=31536000 ; includeSubDomains
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-XSS-Protection:
+      - '0'
+      x-amz-cognito-request-id:
+      - 7943647a-f6d8-4113-a8bd-be3ac27c50c0
+    status:
+      code: 302
+      message: ''
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Host:
+      - live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+      cookie:
+      - '***REDACTED***'
+    method: GET
+    uri: https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+  response:
+    body:
+      string: "<!DOCTYPE html>\n<html lang=\"en\">\n<head><head>\n    <link href=\"https://d2uqej7bo24sqa.cloudfront.net/20240614193835/css/bootstrap.min.css\"
+        rel=\"stylesheet\"\n        media=\"screen\" />\n    <link href=\"https://d2uqej7bo24sqa.cloudfront.net/20240614193835/css/cognito-login.css\"
+        rel=\"stylesheet\"\n        media=\"screen\" />\n    <link href=\"https://d2uqej7bo24sqa.cloudfront.net/eu-west-1_gFEQiVmPM/3g4d5l5kivuqi7oia68gib7uso/20250401160518/assets/CSS/custom-css.css\"
+        rel=\"stylesheet\" media=\"screen\" />\n    <title>Signin</title>\n\n    <script
+        src=\"https://d2uqej7bo24sqa.cloudfront.net/20240614193835/js/amazon-cognito-advanced-security-data.min.js\"
+        ></script>\n    <script>\n    function getAdvancedSecurityData(formReference)
+        {\n        if (typeof AmazonCognitoAdvancedSecurityData === \"undefined\")
+        {\n            return true;\n        }\n\n        // UserpoolId is not available
+        on frontend for springboard. We do not use userPoolId\n        // anyway other
+        than put in context data. \n        var userPoolId = \"\";\n        var clientId
+        = getUrlParameter(\"client_id\");\n\n        var username = \"\";\n        var
+        usernameInput = document.getElementsByName(\"username\")[0];\n        if (usernameInput
+        && usernameInput.value) {\n            username = usernameInput.value;\n        }\n\n
+        \       var asfData = AmazonCognitoAdvancedSecurityData.getData(username,
+        userPoolId, clientId);\n        if (typeof asfData === \"undefined\") {\n
+        \           return true;\n        }\n\n        if (formReference && formReference.cognitoAsfData)
+        {\n            formReference.cognitoAsfData.value = asfData\n        }\n\n
+        \       return true;\n    }\n\n    function getUrlParameter(name) {\n        name
+        = name.replace(/[\\[]/, '\\\\[').replace(/[\\]]/, '\\\\]');\n        var regex
+        = new RegExp('[\\\\?&]' + name + '=([^&#]*)');\n        var results = regex.exec(location.search);\n
+        \       return results === null ? '' : decodeURIComponent(results[1].replace(/\\+/g,
+        ' '));\n    }\n\n    function onSubmit(evt, formRef) {\n        formRef.querySelector('button[type=\"submit\"]').disabled
+        = true;\n        if (!!formRef.submitted) {\n            evt.preventDefault();\n
+        \           return false;\n        } else {\n            formRef.submitted
+        = true;\n            return getAdvancedSecurityData(formRef);\n        }\n
+        \   }\n\n    function onSubmitLoginForm (formRef) {\n        formRef.querySelector('input[name=\"signInSubmitButton\"]').disabled
+        = true;\n        getAdvancedSecurityData(formRef)\n    }\n</script>\n\n    <meta
+        name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head></head>\n<body
+        spellcheck=\"false\">\n    <div class=\"container\">\n        <div class=\"modal-dialog\">\n
+        \           <div class=\"modal-content background-customizable modal-content-mobile
+        visible-xs visible-sm\">\n                <div><div>\n                    <div
+        class=\"banner-customizable\">\n                        <center>\n                            <img
+        alt=\"logo\" class=\"logo-customizable\" src=\"https://d2uqej7bo24sqa.cloudfront.net/eu-west-1_gFEQiVmPM/3g4d5l5kivuqi7oia68gib7uso/20250401160518/assets/images/image.jpg\"
+        />\n                        </center>\n                    </div>\n                </div></div>\n
+        \               <div class=\"modal-body\">\n                    <div><div>\n
+        \   \n</div></div>\n                    <div>\n                        <div><div>\n
+        \   \n</div></div>\n                        <div><div>\n    \n</div></div>\n
+        \                       <div>\n                            \n                            <div><div>\n
+        \   \n        <Span class=\"textDescription-customizable \">Sign in with your
+        email and password</Span>\n        <form action=\"/login?client_id=3g4d5l5kivuqi7oia68gib7uso&amp;redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&amp;response_type=code&amp;scope=openid
+        profile&amp;code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&amp;code_challenge_method=S256&amp;nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&amp;state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg\"
+        method=\"POST\" name=\"cognitoSignInForm\"\n              class=\"cognito-asf\"
+        onsubmit=\"onSubmitLoginForm(this);\"><input type=\"hidden\" name=\"_csrf\"
+        value=\"aaaaaaaa-aaaa-aaaa-aaaa-74d3d22b5807\"/>\n            <input type=\"hidden\"
+        name=\"_csrf\" value=\"aaaaaaaa-aaaa-aaaa-aaaa-74d3d22b5807\" />\n\n            \n\n
+        \           \n            <label for=\"signInFormUsername\" class=\"label-customizable\">Email</label>\n
+        \           <div>\n                <input id=\"signInFormUsername\" name=\"username\"
+        type=\"text\" class=\"form-control inputField-customizable\"\n                   placeholder=\"***REDACTED_EMAIL***\"
+        autocapitalize=\"none\" required value=\"\">\n                \n                \n
+        \           </div>\n\n            <label for=\"signInFormPassword\" class=\"label-customizable\">Password</label>\n
+        \           <div><input id=\"signInFormPassword\" name=\"password\" type=\"password\"
+        class=\"form-control inputField-customizable\"\n                   placeholder=\"Password\"\n
+        \                  required></div>\n            <input type=\"hidden\" class=\"form-control
+        inputField-customizable\" name=\"cognitoAsfData\"/>\n            <div>\n                <a
+        class=\"redirect-customizable\" href=\"/forgotPassword?client_id=3g4d5l5kivuqi7oia68gib7uso&amp;redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&amp;response_type=code&amp;scope=openid%20profile&amp;code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&amp;code_challenge_method=S256&amp;response_mode=form_post&amp;nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&amp;state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&amp;x-client-SKU=ID_NET9_0&amp;x-client-ver=8.19.2.0\">Forgot
+        your password?</a>\n            </div>\n            <input name=\"signInSubmitButton\"
+        type=\"Submit\" value=\"Sign in\"\n                   class=\"btn btn-primary
+        submitButton-customizable\" aria-label=\"submit\"/>\n            <br/>\n            \n
+        \       </form>\n    \n</div></div>\n                        </div>\n                    </div>\n
+        \               </div>\n            </div>\n\n            \n\n            <div
+        class=\"modal-content background-customizable modal-content-mobile visible-md
+        visible-lg\">\n                <div><div>\n                    <div class=\"banner-customizable\">\n
+        \                       <center>\n                            <img alt=\"logo\"
+        class=\"logo-customizable\" src=\"https://d2uqej7bo24sqa.cloudfront.net/eu-west-1_gFEQiVmPM/3g4d5l5kivuqi7oia68gib7uso/20250401160518/assets/images/image.jpg\"
+        />\n                        </center>\n                    </div>\n                </div></div>\n
+        \               <div class=\"modal-body\">\n                    <div><div>\n
+        \   \n</div></div>\n                    <div>\n                        <div>\n
+        \                           <div><div>\n    \n</div></div>\n                            <div><div>\n
+        \   \n</div></div>\n                        </div>\n                        <div>\n
+        \                           <div><div>\n    \n        <Span class=\"textDescription-customizable
+        \">Sign in with your email and password</Span>\n        <form action=\"/login?client_id=3g4d5l5kivuqi7oia68gib7uso&amp;redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&amp;response_type=code&amp;scope=openid
+        profile&amp;code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&amp;code_challenge_method=S256&amp;nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&amp;state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg\"
+        method=\"POST\" name=\"cognitoSignInForm\"\n              class=\"cognito-asf\"
+        onsubmit=\"onSubmitLoginForm(this);\"><input type=\"hidden\" name=\"_csrf\"
+        value=\"aaaaaaaa-aaaa-aaaa-aaaa-74d3d22b5807\"/>\n            <input type=\"hidden\"
+        name=\"_csrf\" value=\"aaaaaaaa-aaaa-aaaa-aaaa-74d3d22b5807\" />\n\n            \n\n
+        \           \n            <label for=\"signInFormUsername\" class=\"label-customizable\">Email</label>\n
+        \           <div>\n                <input id=\"signInFormUsername\" name=\"username\"
+        type=\"text\" class=\"form-control inputField-customizable\"\n                   placeholder=\"***REDACTED_EMAIL***\"
+        autocapitalize=\"none\" required value=\"\">\n                \n                \n
+        \           </div>\n\n            <label for=\"signInFormPassword\" class=\"label-customizable\">Password</label>\n
+        \           <div><input id=\"signInFormPassword\" name=\"password\" type=\"password\"
+        class=\"form-control inputField-customizable\"\n                   placeholder=\"Password\"\n
+        \                  required></div>\n            <input type=\"hidden\" class=\"form-control
+        inputField-customizable\" name=\"cognitoAsfData\"/>\n            <div>\n                <a
+        class=\"redirect-customizable\" href=\"/forgotPassword?client_id=3g4d5l5kivuqi7oia68gib7uso&amp;redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&amp;response_type=code&amp;scope=openid%20profile&amp;code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&amp;code_challenge_method=S256&amp;response_mode=form_post&amp;nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&amp;state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&amp;x-client-SKU=ID_NET9_0&amp;x-client-ver=8.19.2.0\">Forgot
+        your password?</a>\n            </div>\n            <input name=\"signInSubmitButton\"
+        type=\"Submit\" value=\"Sign in\"\n                   class=\"btn btn-primary
+        submitButton-customizable\" aria-label=\"submit\"/>\n            <br/>\n            \n
+        \       </form>\n    \n</div></div>\n                        </div>\n                    </div>\n
+        \               </div>\n            </div>\n        </div>\n    </div>\n    <script>\n
+        \   document.addEventListener(\"DOMContentLoaded\", function () {\n        var
+        inputs = document.querySelectorAll(\"input\");\n\n        inputs.forEach((input)
+        => {\n            input.addEventListener(\"input\", function () {\n                var
+        name = this.name;\n                var value = this.value;\n                var
+        matchingInputs = document.querySelectorAll(`input[name=\"${name}\"]`);\n\n
+        \               matchingInputs.forEach((match) => {\n                    if
+        (match !== this) {\n                        match.value = value;\n                    }\n
+        \               });\n            });\n        });\n    });\n</script>\n</body>\n\n</html>\n"
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Language:
+      - en-US
+      Content-Type:
+      - text/html;charset=UTF-8
+      Date:
+      - Tue, 01 Dec 2026 19:13:54 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Server:
+      - Server
+      Strict-Transport-Security:
+      - max-age=31536000 ; includeSubDomains
+      Transfer-Encoding:
+      - chunked
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-XSS-Protection:
+      - '0'
+      x-amz-cognito-request-id:
+      - e5f327c5-9107-427b-8ab4-11fb1937d471
+    status:
+      code: 200
+      message: ''
+- request:
+    body:
+      _csrf: '***REDACTED***'
+      cognitoAsfData: ''
+      password: '***REDACTED***'
+      username: '***REDACTED_EMAIL***'
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Content-Length:
+      - '127'
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Host:
+      - live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      Origin:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      Referer:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+      User-Agent:
+      - Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15
+        (KHTML, like Gecko) Mobile/22F76
+      cookie:
+      - '***REDACTED***'
+    method: POST
+    uri: https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+  response:
+    body: {}
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+      Location:
+      - https://auth.melcloudhome.com/signin-oidc-meu?code=faec3285-52ab-454e-9e37-70e398f86e44&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg
+      Pragma:
+      - no-cache
+      Server:
+      - Server
+      Set-Cookie:
+      - '***REDACTED***'
+      Strict-Transport-Security:
+      - max-age=31536000 ; includeSubDomains
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-XSS-Protection:
+      - '0'
+      x-amz-cognito-request-id:
+      - 76910b8c-72b0-4501-9fb9-d0c915e78bc1
+    status:
+      code: 302
+      message: ''
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Host:
+      - auth.melcloudhome.com
+      Origin:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      Referer:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+      User-Agent:
+      - Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15
+        (KHTML, like Gecko) Mobile/22F76
+      cookie:
+      - '***REDACTED***'
+    method: GET
+    uri: https://auth.melcloudhome.com/signin-oidc-meu?code=faec3285-52ab-454e-9e37-70e398f86e44&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg
+  response:
+    body: {}
+    headers:
+      Cache-Control:
+      - no-cache,no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+      Expires:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      Location:
+      - /ExternalLogin/Callback
+      Pragma:
+      - no-cache
+      Server:
+      - Kestrel
+      Set-Cookie:
+      - '***REDACTED***'
+      apigw-requestid:
+      - HuFiFh_yjoEENiw=
+    status:
+      code: 302
+      message: Found
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Host:
+      - auth.melcloudhome.com
+      Origin:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      Referer:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+      User-Agent:
+      - Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15
+        (KHTML, like Gecko) Mobile/22F76
+      cookie:
+      - '***REDACTED***'
+    method: GET
+    uri: https://auth.melcloudhome.com/ExternalLogin/Callback
+  response:
+    body: {}
+    headers:
+      Cache-Control:
+      - no-cache,no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+      Expires:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      Location:
+      - /Redirect?RedirectUri=%2Fconnect%2Fauthorize%2Fcallback%3Frequest_uri%3Durn%253Aietf%253Aparams%253Aoauth%253Arequest_uri%253A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7%26client_id%3Dhomemobile
+      Pragma:
+      - no-cache
+      Server:
+      - Kestrel
+      Set-Cookie:
+      - '***REDACTED***'
+      apigw-requestid:
+      - HuFiHhq1joEEMlw=
+    status:
+      code: 302
+      message: Found
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br, zstd
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Host:
+      - auth.melcloudhome.com
+      Origin:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com
+      Referer:
+      - https://live-melcloudhome.auth.eu-west-1.amazoncognito.com/login?client_id=3g4d5l5kivuqi7oia68gib7uso&redirect_uri=https://auth.melcloudhome.com/signin-oidc-meu&response_type=code&scope=openid%20profile&code_challenge=FnJ0XxLb-2joZ7g71VfL3Fy3mhmU49jsoso5l-iSWto&code_challenge_method=S256&response_mode=form_post&nonce=639317492344585740.MjcxMTkyY2YtNjViZC00NDdlLWEwZTYtODMxYjMyNWNlM2I5NTkxYTJiYmUtM2YxMS00N2Y5LWEyZGItYmY5MTgyMWE2MzE5&state=CfDJ8CcP5eKjC-5AjhB-pPuFYYOdZl5iSTJm9A7_kks6IUc0so8AhPzhxB00sDLqLGaL6xghPQ3wGsOR7-Su4YSvWI137XtFp9focnAtBI5La7k-WWDhF61QBBdlYD2tMfiO4WwfWy088vauYHzBH7G11xnO0TXLJgX51zgCjpZ3spNBsFqNyKA4qLwlSyKGMp54ZGA0sFjpOgjxIBfNvDKB5ggvzgDNPdVIDeeFyuOxJ6haABtUJ0eyR9pN4ZAMfT4sT066n6ExjyjYY0DGCffglMC0PZSi5e9IuUl-ZlAAZMimqPaKadv9zBtYLQQwIVcIWa5BqRFwEzM_21YvqvigSZ5wTy9pZRl_qAVXeRmBrPJCLya3dT6yYyfqgHXhV7tv5RpkeTULwGBvhN2H1X2-ZowqEAdqzofaULrpGFcSKhpIrt8rFROPNa6IL6r0R8RazT6n_sqIapphVTKsdk33MxKnLM0pAxYeyZVQLsUA_QS8ZMazByX6EFUCUme4JosQkIx4dps4WVWNuwVsDZKouNBpa7hkC45I6TDBD_TKN9isEpa0djHAI5vmtJ2aXTgDUILDVqjfb0SsV2cVhbDVSyr_g418ltLjWJgk6V3ScbPrOZb675YV2n-X36zXMRox_Zqw-exDN0Sm5GzeEudPa0Un25Y0BlczPSaRXDgA8MWg&x-client-SKU=ID_NET9_0&x-client-ver=8.19.2.0
+      User-Agent:
+      - Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15
+        (KHTML, like Gecko) Mobile/22F76
+      cookie:
+      - '***REDACTED***'
+    method: GET
+    uri: https://auth.melcloudhome.com/Redirect?RedirectUri=/connect/authorize/callback?request_uri%3Durn%253Aietf%253Aparams%253Aoauth%253Arequest_uri%253A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7%26client_id%3Dhomemobile
+  response:
+    body:
+      string: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\"
+        />\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n    <meta
+        name=\"viewport\" content=\"width=device-width, initial-scale=1.0, shrink-to-fit=no\"
+        />\n\n    <title>MELCloud Home</title>\n\n    <link rel=\"stylesheet\" href=\"/lib/bootstrap/dist/css/bootstrap.min.css\"
+        />\n    <link rel=\"stylesheet\" href=\"/lib/bootstrap4-glyphicons/css/bootstrap-glyphicons.min.css\"
+        />\n    <link rel=\"stylesheet\" href=\"/css/site.css\" />\n    <link rel=\"stylesheet\"
+        href=\"/css/layout.css\" />\n\n    \n</head>\n<body>\n    \n<header class=\"gs18-Header
+        gs18-Header--MinInteraction gs18-Header--NoSearch\" role=\"banner\" data-js-gs18-header>\n
+        \   <div class=\"gs18-Header__Inner\" style=\"height:85px\">\n        <a href=\"\"
+        style=\"position:absolute;\"><img src=\"/logo_with_name.png\" style=\"height:85px;\"
+        alt=\"MITSUBISHI ELECTRIC\"></a>\n        <nav class=\"gs18-HeaderNav\" id=\"navMenu\">\n
+        \               <ul class=\"gs18-HeaderNav__Menu\" style=\"width:100%\">\n
+        \                   <li class=\"nav-item dropdown gs18-HeaderNav__Item\" style=\"color:black
+        !important;\">\n                    <a href=\"#\" class=\"nav-link dropdown-toggle
+        gs18-HeaderNav__Text\" data-toggle=\"dropdown\">***REDACTED_EMAIL*** <b class=\"caret\"></b></a>\n\n
+        \                   <div class=\"dropdown-menu\">\n                        <a
+        class=\"dropdown-item\" href=\"/Account/Logout\">Logout</a>\n                    </div>\n
+        \               </li>\n            </ul>\n        </nav>\n    </div>\n</header>\n
+        \  \n    <div class=\"container body-container\">\n        \n<div class=\"redirect-page\">\n
+        \   <div class=\"lead\">\n        <p>Redirecting to MelCloud Home...</p>\n
+        \   </div>\n</div>\n\n<meta http-equiv=\"refresh\" content=\"0;url=/connect/authorize/callback?request_uri=urn%3Aietf%3Aparams%3Aoauth%3Arequest_uri%3A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7&amp;client_id=homemobile\"
+        data-url=\"/connect/authorize/callback?request_uri=urn%3Aietf%3Aparams%3Aoauth%3Arequest_uri%3A81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7&amp;client_id=homemobile\">\n<script
+        src=\"/js/signin-redirect.js\"></script>\n\n    </div>\n\n    <script src=\"/lib/jquery/dist/jquery.slim.min.js\"></script>\n
+        \   <script src=\"/lib/bootstrap/dist/js/bootstrap.bundle.min.js\"></script>\n\n
+        \   \n</body>\n</html>\n"
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '2277'
+      Content-Type:
+      - text/html; charset=utf-8
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+      Server:
+      - Kestrel
+      apigw-requestid:
+      - HuFiHjFmDoEEMZQ=
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+      cookie:
+      - '***REDACTED***'
+    method: GET
+    uri: https://auth.melcloudhome.com/connect/authorize/callback?request_uri=urn:ietf:params:oauth:request_uri:81A1EF40DDD930127D8F98DCBC5C417381BCBB1033086C21ABF6D18707F85AC7&client_id=homemobile
+  response:
+    body:
+      string: ''
+    headers:
+      Cache-Control:
+      - no-store, no-cache, max-age=0
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+      Expires:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      Location:
+      - melcloudhome://?code=0E7E66E20AD49FF6315041B94A2CFBB9BA9B0CC09BEBB36FAA6D524A004DEFB6-1&state=oK1XfnZKChh7Sf_OFUA_iQ&session_state=0M69wIxOAOvnjsgOB7GIR4q462ocFQFnmvO3nMpxdR8.47D52EED9F6E3210A37964A4A6BD3EFE&iss=https%3A%2F%2Fauth.melcloudhome.com
+      Pragma:
+      - no-cache
+      Server:
+      - Kestrel
+      Set-Cookie:
+      - '***REDACTED***'
+      apigw-requestid:
+      - HuFiHjGzDoEEMIw=
+    status:
+      code: 302
+      message: Found
+- request:
+    body:
+      client_id: homemobile
+      code: '***REDACTED***'
+      code_verifier: '***REDACTED***'
+      grant_type: authorization_code
+      redirect_uri: melcloudhome://
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+      cookie:
+      - '***REDACTED***'
+    method: POST
+    uri: https://auth.melcloudhome.com/connect/token
+  response:
+    body:
+      string: '{"id_token":"***REDACTED***","access_token":"***REDACTED***","expires_in":3600,"token_type":"Bearer","refresh_token":"***REDACTED***","scope":"openid
+        profile email offline_access IdentityServerApi"}'
+    headers:
+      Cache-Control:
+      - no-store, no-cache, max-age=0
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '2205'
+      Content-Type:
+      - application/json; charset=UTF-8
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+      Pragma:
+      - no-cache
+      Server:
+      - Kestrel
+      apigw-requestid:
+      - HuFiIj5zjoEEMgQ=
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+      authorization:
+      - '***REDACTED***'
+    method: GET
+    uri: https://mobile.bff.melcloudhome.com/context
+  response:
+    body:
+      string: '{"id":"aaaaaaaa-aaaa-aaaa-aaaa-e02c4382eb85","firstname":"***REDACTED***","lastname":"***REDACTED***","email":"***REDACTED_EMAIL***","language":"en","country":"GB","numberOfDevicesAllowed":10,"numberOfBuildingsAllowed":2,"numberOfGuestUsersAllowedPerUnit":5,"numberOfGuestDevicesAllowed":10,"buildings":[],"guestBuildings":[{"id":"aaaaaaaa-aaaa-aaaa-aaaa-f90937ac0297","name":"***REDACTED_BUILDING***","timezone":"Europe/London","airToAirUnits":[{"unitSettings":null,"schedule":[],"scheduleEnabled":true,"googleHomeEnabled":false,"connectedInterfaceIdentifier":"***REDACTED_MAC***","capabilities":{"isMultiSplitSystem":true,"isLegacyDevice":false,"hasStandby":true,"hasCoolOperationMode":true,"hasHeatOperationMode":true,"hasAutoOperationMode":true,"hasDryOperationMode":true,"hasAutomaticFanSpeed":true,"hasAirDirection":true,"hasSwing":true,"hasExtendedTemperatureRange":true,"hasEnergyConsumedMeter":true,"numberOfFanSpeeds":5,"minTempCoolDry":16,"maxTempCoolDry":31,"minTempHeat":10,"maxTempHeat":31,"minTempAutomatic":16,"maxTempAutomatic":31,"hasDemandSideControl":true,"hasHalfDegreeIncrements":true,"supportsWideVane":false},"frostProtection":{"active":false,"enabled":true,"min":10,"max":12},"overheatProtection":{"active":false,"enabled":false,"min":35,"max":37},"holidayMode":{"enabled":false,"startDate":"2026-07-28T07:44:00.966","endDate":"2026-07-28T07:44:00","active":false},"connectedInterfaceType":"fourthGenWifi","systemId":null,"id":"aaaaaaaa-aaaa-aaaa-aaaa-4c6fd61ac825","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"DiningRoom","settings":[{"name":"RoomTemperature","value":"21"},{"name":"Power","value":"False"},{"name":"OperationMode","value":"Heat"},{"name":"ActualFanSpeed","value":"Off"},{"name":"SetFanSpeed","value":"Auto"},{"name":"VaneHorizontalDirection","value":"Swing"},{"name":"VaneVerticalDirection","value":"Auto"},{"name":"InStandbyMode","value":"False"},{"name":"SetTemperature","value":"20"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""}],"timeZone":"Europe/London","rssi":-30,"isConnected":true,"isInError":false},{"unitSettings":null,"schedule":[],"scheduleEnabled":false,"googleHomeEnabled":false,"connectedInterfaceIdentifier":"***REDACTED_MAC***","capabilities":{"isMultiSplitSystem":true,"isLegacyDevice":false,"hasStandby":true,"hasCoolOperationMode":true,"hasHeatOperationMode":true,"hasAutoOperationMode":true,"hasDryOperationMode":true,"hasAutomaticFanSpeed":true,"hasAirDirection":true,"hasSwing":true,"hasExtendedTemperatureRange":true,"hasEnergyConsumedMeter":true,"numberOfFanSpeeds":5,"minTempCoolDry":16,"maxTempCoolDry":31,"minTempHeat":10,"maxTempHeat":31,"minTempAutomatic":16,"maxTempAutomatic":31,"hasDemandSideControl":true,"hasHalfDegreeIncrements":true,"supportsWideVane":false},"frostProtection":{"active":false,"enabled":true,"min":10,"max":12},"overheatProtection":{"active":false,"enabled":true,"min":35,"max":37},"holidayMode":null,"connectedInterfaceType":"fourthGenWifi","systemId":null,"id":"aaaaaaaa-aaaa-aaaa-aaaa-40e80e68f338","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"LivingRoom","settings":[{"name":"RoomTemperature","value":"22"},{"name":"Power","value":"False"},{"name":"OperationMode","value":"Heat"},{"name":"ActualFanSpeed","value":"Off"},{"name":"SetFanSpeed","value":"One"},{"name":"VaneHorizontalDirection","value":"Centre"},{"name":"VaneVerticalDirection","value":"Auto"},{"name":"InStandbyMode","value":"False"},{"name":"SetTemperature","value":"23"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""}],"timeZone":"Europe/London","rssi":-30,"isConnected":true,"isInError":false},{"unitSettings":null,"schedule":[],"scheduleEnabled":false,"googleHomeEnabled":false,"connectedInterfaceIdentifier":"***REDACTED_MAC***","capabilities":{"isMultiSplitSystem":true,"isLegacyDevice":false,"hasStandby":true,"hasCoolOperationMode":true,"hasHeatOperationMode":true,"hasAutoOperationMode":true,"hasDryOperationMode":true,"hasAutomaticFanSpeed":true,"hasAirDirection":true,"hasSwing":true,"hasExtendedTemperatureRange":true,"hasEnergyConsumedMeter":true,"numberOfFanSpeeds":5,"minTempCoolDry":16,"maxTempCoolDry":31,"minTempHeat":10,"maxTempHeat":31,"minTempAutomatic":16,"maxTempAutomatic":31,"hasDemandSideControl":true,"hasHalfDegreeIncrements":true,"supportsWideVane":false},"frostProtection":{"active":false,"enabled":true,"min":10,"max":12},"overheatProtection":null,"holidayMode":null,"connectedInterfaceType":"fourthGenWifi","systemId":null,"id":"aaaaaaaa-aaaa-aaaa-aaaa-e3325d1bcce7","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"GuestBedroom","settings":[{"name":"RoomTemperature","value":"24"},{"name":"Power","value":"False"},{"name":"OperationMode","value":"Heat"},{"name":"ActualFanSpeed","value":"Off"},{"name":"SetFanSpeed","value":"Auto"},{"name":"VaneHorizontalDirection","value":"Left"},{"name":"VaneVerticalDirection","value":"Auto"},{"name":"InStandbyMode","value":"False"},{"name":"SetTemperature","value":"19"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""}],"timeZone":"Europe/London","rssi":-30,"isConnected":true,"isInError":false},{"unitSettings":null,"schedule":[],"scheduleEnabled":true,"googleHomeEnabled":false,"connectedInterfaceIdentifier":"***REDACTED_MAC***","capabilities":{"isMultiSplitSystem":false,"isLegacyDevice":false,"hasStandby":true,"hasCoolOperationMode":true,"hasHeatOperationMode":true,"hasAutoOperationMode":true,"hasDryOperationMode":true,"hasAutomaticFanSpeed":true,"hasAirDirection":false,"hasSwing":false,"hasExtendedTemperatureRange":true,"hasEnergyConsumedMeter":true,"numberOfFanSpeeds":3,"minTempCoolDry":19,"maxTempCoolDry":30,"minTempHeat":10,"maxTempHeat":28,"minTempAutomatic":19,"maxTempAutomatic":28,"hasDemandSideControl":false,"hasHalfDegreeIncrements":true,"supportsWideVane":false},"frostProtection":{"active":false,"enabled":true,"min":10,"max":12},"overheatProtection":null,"holidayMode":null,"connectedInterfaceType":"melCloudWiFi","systemId":null,"id":"aaaaaaaa-aaaa-aaaa-aaaa-3e40b123aa57","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"GuestBedroom","settings":[{"name":"RoomTemperature","value":"22.5"},{"name":"Power","value":"False"},{"name":"OperationMode","value":"Heat"},{"name":"ActualFanSpeed","value":"Off"},{"name":"SetFanSpeed","value":"Auto"},{"name":"VaneHorizontalDirection","value":"Auto"},{"name":"VaneVerticalDirection","value":"Auto"},{"name":"InStandbyMode","value":"False"},{"name":"SetTemperature","value":"20"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""}],"timeZone":"Europe/London","rssi":-30,"isConnected":true,"isInError":false},{"unitSettings":null,"schedule":[],"scheduleEnabled":true,"googleHomeEnabled":false,"connectedInterfaceIdentifier":"***REDACTED_MAC***","capabilities":{"isMultiSplitSystem":false,"isLegacyDevice":false,"hasStandby":true,"hasCoolOperationMode":true,"hasHeatOperationMode":true,"hasAutoOperationMode":true,"hasDryOperationMode":true,"hasAutomaticFanSpeed":true,"hasAirDirection":false,"hasSwing":false,"hasExtendedTemperatureRange":true,"hasEnergyConsumedMeter":true,"numberOfFanSpeeds":3,"minTempCoolDry":19,"maxTempCoolDry":30,"minTempHeat":10,"maxTempHeat":28,"minTempAutomatic":19,"maxTempAutomatic":28,"hasDemandSideControl":false,"hasHalfDegreeIncrements":true,"supportsWideVane":false},"frostProtection":{"active":false,"enabled":true,"min":10,"max":12},"overheatProtection":null,"holidayMode":null,"connectedInterfaceType":"melCloudWiFi","systemId":null,"id":"aaaaaaaa-aaaa-aaaa-aaaa-c0e1b9ce1d4f","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"Bedroom","settings":[{"name":"RoomTemperature","value":"20.5"},{"name":"Power","value":"False"},{"name":"OperationMode","value":"Heat"},{"name":"ActualFanSpeed","value":"Off"},{"name":"SetFanSpeed","value":"Auto"},{"name":"VaneHorizontalDirection","value":"Auto"},{"name":"VaneVerticalDirection","value":"Auto"},{"name":"InStandbyMode","value":"False"},{"name":"SetTemperature","value":"19"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""}],"timeZone":"Europe/London","rssi":-30,"isConnected":true,"isInError":false},{"unitSettings":null,"schedule":[],"scheduleEnabled":true,"googleHomeEnabled":false,"connectedInterfaceIdentifier":"***REDACTED_MAC***","capabilities":{"isMultiSplitSystem":false,"isLegacyDevice":false,"hasStandby":true,"hasCoolOperationMode":true,"hasHeatOperationMode":true,"hasAutoOperationMode":true,"hasDryOperationMode":true,"hasAutomaticFanSpeed":true,"hasAirDirection":false,"hasSwing":false,"hasExtendedTemperatureRange":true,"hasEnergyConsumedMeter":true,"numberOfFanSpeeds":3,"minTempCoolDry":19,"maxTempCoolDry":30,"minTempHeat":10,"maxTempHeat":28,"minTempAutomatic":19,"maxTempAutomatic":28,"hasDemandSideControl":false,"hasHalfDegreeIncrements":true,"supportsWideVane":false},"frostProtection":{"active":false,"enabled":true,"min":10,"max":12},"overheatProtection":null,"holidayMode":null,"connectedInterfaceType":"melCloudWiFi","systemId":null,"id":"aaaaaaaa-aaaa-aaaa-aaaa-dace463c9e6f","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"Bedroom","settings":[{"name":"RoomTemperature","value":"20.5"},{"name":"Power","value":"False"},{"name":"OperationMode","value":"Heat"},{"name":"ActualFanSpeed","value":"Off"},{"name":"SetFanSpeed","value":"Auto"},{"name":"VaneHorizontalDirection","value":"Auto"},{"name":"VaneVerticalDirection","value":"Auto"},{"name":"InStandbyMode","value":"False"},{"name":"SetTemperature","value":"19"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""}],"timeZone":"Europe/London","rssi":-30,"isConnected":true,"isInError":false}],"airToWaterUnits":[]},{"id":"aaaaaaaa-aaaa-aaaa-aaaa-1915aa4cdb6d","name":"***REDACTED_BUILDING***","timezone":"Europe/Stockholm","airToAirUnits":[],"airToWaterUnits":[{"macAddress":"***REDACTED_MAC***","ftcModel":"ftC7","schedule":[],"scheduleEnabled":true,"googleHomeEnabled":false,"frostProtection":{"zone1Active":false,"zone2Active":false,"enabled":false,"min":10,"max":12},"overheatProtection":null,"holidayMode":null,"capabilities":{"maxImportPower":0,"maxHeatOutput":0,"temperatureUnit":"","hasHotWater":true,"immersionHeaterCapacity":0,"minSetTankTemperature":40,"maxSetTankTemperature":60,"minSetTemperature":10,"maxSetTemperature":30,"temperatureIncrement":0.5,"temperatureIncrementOverride":"2","hasHalfDegrees":true,"hasZone2":false,"hasDualRoomTemperature":false,"hasThermostatZone1":true,"hasThermostatZone2":true,"hasHeatZone1":true,"hasHeatZone2":true,"hasMeasuredEnergyConsumption":false,"hasMeasuredEnergyProduction":false,"hasEstimatedEnergyConsumption":true,"hasEstimatedEnergyProduction":true,"ftcModel":5,"refridgerentAddress":0,"hasDemandSideControl":true,"hasWirelessRemote":true,"hasBoiler":false,"systemMaxFlowTemperature":null},"id":"aaaaaaaa-aaaa-aaaa-aaaa-6b6529f39911","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"Basement","settings":[{"name":"Power","value":"True"},{"name":"InStandbyMode","value":"False"},{"name":"OperationMode","value":"FreezeStat"},{"name":"HasZone2","value":"None"},{"name":"OperationModeZone1","value":"HeatRoomTemperature"},{"name":"RoomTemperatureZone1","value":"21.5"},{"name":"SetTemperatureZone1","value":"21"},{"name":"ProhibitHotWater","value":"False"},{"name":"TankWaterTemperature","value":"49.5"},{"name":"SetTankWaterTemperature","value":"50"},{"name":"HasCoolingMode","value":"False"},{"name":"ForcedHotWaterMode","value":"False"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""},{"name":"OutdoorTemperature","value":"0"}],"timeZone":"Europe/Stockholm","rssi":-30,"isConnected":true,"isInError":false}]},{"id":"aaaaaaaa-aaaa-aaaa-aaaa-d6c380f383f9","name":"***REDACTED_BUILDING***","timezone":"Europe/Skopje","airToAirUnits":[],"airToWaterUnits":[{"macAddress":"***REDACTED_MAC***","ftcModel":"ftC6","schedule":[],"scheduleEnabled":true,"googleHomeEnabled":false,"frostProtection":null,"overheatProtection":null,"holidayMode":null,"capabilities":{"maxImportPower":0,"maxHeatOutput":0,"temperatureUnit":"","hasHotWater":true,"immersionHeaterCapacity":0,"minSetTankTemperature":0,"maxSetTankTemperature":60,"minSetTemperature":10,"maxSetTemperature":30,"temperatureIncrement":1,"temperatureIncrementOverride":"1","hasHalfDegrees":false,"hasZone2":false,"hasDualRoomTemperature":false,"hasThermostatZone1":true,"hasThermostatZone2":true,"hasHeatZone1":true,"hasHeatZone2":false,"hasMeasuredEnergyConsumption":false,"hasMeasuredEnergyProduction":false,"hasEstimatedEnergyConsumption":true,"hasEstimatedEnergyProduction":true,"ftcModel":3,"refridgerentAddress":0,"hasDemandSideControl":false,"hasWirelessRemote":false,"hasBoiler":false,"systemMaxFlowTemperature":null},"id":"aaaaaaaa-aaaa-aaaa-aaaa-781143cb8d38","givenDisplayName":"***REDACTED_DEVICE***","displayIcon":"LivingRoom","settings":[{"name":"Power","value":"True"},{"name":"InStandbyMode","value":"False"},{"name":"OperationMode","value":"Heating"},{"name":"HasZone2","value":"None"},{"name":"OperationModeZone1","value":"HeatCurve"},{"name":"RoomTemperatureZone1","value":"8.5"},{"name":"SetTemperatureZone1","value":"22"},{"name":"ProhibitHotWater","value":"False"},{"name":"TankWaterTemperature","value":"18"},{"name":"SetTankWaterTemperature","value":"45"},{"name":"HasCoolingMode","value":"True"},{"name":"ForcedHotWaterMode","value":"False"},{"name":"IsInError","value":"False"},{"name":"ErrorCode","value":""},{"name":"OutdoorTemperature","value":"4"}],"timeZone":"Europe/Skopje","rssi":-30,"isConnected":true,"isInError":false}]}],"scenes":[]}'
+    headers:
+      Apigw-Requestid:
+      - HuFiLgETjoEEJkg=
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '13469'
+      Content-Type:
+      - text/plain; charset=utf-8
+      Date:
+      - Tue, 01 Dec 2026 19:13:55 GMT
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - MonitorAndControl.App.Mobile/52 CFNetwork/3860.400.51 Darwin/25.3.0
+      authorization:
+      - '***REDACTED***'
+    method: GET
+    uri: https://mobile.bff.melcloudhome.com/report/v1/trendsummary?unitId=aaaaaaaa-aaaa-aaaa-aaaa-4c6fd61ac825&period=Hourly&from=2026-12-01T12:00:00.0000000&to=2026-12-01T13:00:00.0000000
+  response:
+    body:
+      string: '[{"ReportPeriod":0,"Datasets":[{"Id":"set_temperature","Label":"REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.SET_TEMPERATURE","Data":[{"X":"2026-12-01T12:31:51.329","Y":20},{"X":"2026-12-01T13:00:00","Y":20},{"X":"2026-12-01T14:00:00","Y":20},{"X":"2026-12-01T15:00:00","Y":20},{"X":"2026-12-01T16:00:00","Y":20},{"X":"2026-12-01T17:00:00","Y":20},{"X":"2026-12-01T18:00:00","Y":20},{"X":"2026-12-01T19:00:00","Y":20},{"X":"2026-12-01T19:13:56.0274407","Y":20}],"BackgroundColor":"#36BC6A","BorderColor":"#36BC6A","YAxisId":"yTemp","PointRadius":0,"LineTension":0,"BorderWidth":2,"Stepped":true,"SpanGaps":false,"IsNonInteractive":false,"Hidden":false},{"Id":"room_temperature","Label":"REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.ROOM_TEMPERATURE","Data":[{"X":"2026-12-01T00:09:14.033","Y":17},{"X":"2026-12-01T00:10:14.36","Y":17.5},{"X":"2026-12-01T00:18:13.538","Y":17},{"X":"2026-12-01T00:19:13.749","Y":17.5},{"X":"2026-12-01T00:24:14.257","Y":17},{"X":"2026-12-01T01:00:00","Y":17},{"X":"2026-12-01T02:00:00","Y":17},{"X":"2026-12-01T03:00:00","Y":17},{"X":"2026-12-01T03:06:14.183","Y":16.5},{"X":"2026-12-01T03:07:14.284","Y":17},{"X":"2026-12-01T03:09:14.478","Y":16.5},{"X":"2026-12-01T03:10:14.658","Y":17},{"X":"2026-12-01T03:15:14.587","Y":16.5},{"X":"2026-12-01T03:16:14.688","Y":17},{"X":"2026-12-01T03:19:14.841","Y":16.5},{"X":"2026-12-01T03:20:14.723","Y":17},{"X":"2026-12-01T03:23:13.429","Y":16.5},{"X":"2026-12-01T03:24:13.676","Y":17},{"X":"2026-12-01T03:25:14.102","Y":16.5},{"X":"2026-12-01T03:30:14.067","Y":17},{"X":"2026-12-01T03:31:13.882","Y":16.5},{"X":"2026-12-01T04:00:00","Y":16.5},{"X":"2026-12-01T04:04:13.33","Y":17},{"X":"2026-12-01T04:05:13.266","Y":17.5},{"X":"2026-12-01T04:06:13.417","Y":19},{"X":"2026-12-01T04:07:13.436","Y":19.5},{"X":"2026-12-01T04:08:13.477","Y":20},{"X":"2026-12-01T04:09:13.457","Y":20.5},{"X":"2026-12-01T04:10:13.585","Y":20},{"X":"2026-12-01T04:11:13.515","Y":19.5},{"X":"2026-12-01T04:12:13.713","Y":19},{"X":"2026-12-01T04:16:13.94","Y":20},{"X":"2026-12-01T04:18:14.066","Y":20.5},{"X":"2026-12-01T04:19:13.926","Y":21},{"X":"2026-12-01T04:20:14.13","Y":20.5},{"X":"2026-12-01T04:22:14.054","Y":20},{"X":"2026-12-01T04:23:14.047","Y":19.5},{"X":"2026-12-01T04:25:14.18","Y":19},{"X":"2026-12-01T04:26:14.544","Y":20},{"X":"2026-12-01T04:28:14.347","Y":20.5},{"X":"2026-12-01T04:29:14.261","Y":21},{"X":"2026-12-01T04:31:13.361","Y":20.5},{"X":"2026-12-01T04:32:13.389","Y":20},{"X":"2026-12-01T04:33:13.492","Y":19.5},{"X":"2026-12-01T04:36:13.589","Y":19},{"X":"2026-12-01T04:37:13.669","Y":19.5},{"X":"2026-12-01T04:38:13.767","Y":20},{"X":"2026-12-01T04:40:13.895","Y":21},{"X":"2026-12-01T04:41:14.133","Y":20.5},{"X":"2026-12-01T04:43:14.07","Y":20},{"X":"2026-12-01T04:44:14.153","Y":19.5},{"X":"2026-12-01T04:47:15.121","Y":19},{"X":"2026-12-01T04:49:15.266","Y":19.5},{"X":"2026-12-01T04:50:14.301","Y":20},{"X":"2026-12-01T04:51:14.221","Y":21},{"X":"2026-12-01T04:53:14.399","Y":20},{"X":"2026-12-01T04:56:14.559","Y":19.5},{"X":"2026-12-01T04:59:14.68","Y":19},{"X":"2026-12-01T05:00:00","Y":19},{"X":"2026-12-01T05:01:14.749","Y":20},{"X":"2026-12-01T05:03:13.953","Y":21},{"X":"2026-12-01T05:05:13.891","Y":20.5},{"X":"2026-12-01T05:07:13.172","Y":20},{"X":"2026-12-01T05:10:13.34","Y":19.5},{"X":"2026-12-01T05:11:13.349","Y":20},{"X":"2026-12-01T05:13:13.411","Y":20.5},{"X":"2026-12-01T05:14:13.552","Y":21},{"X":"2026-12-01T05:15:13.649","Y":20.5},{"X":"2026-12-01T05:17:13.614","Y":20},{"X":"2026-12-01T05:19:13.646","Y":19.5},{"X":"2026-12-01T05:21:13.868","Y":19},{"X":"2026-12-01T05:23:13.914","Y":19.5},{"X":"2026-12-01T05:24:14.159","Y":20},{"X":"2026-12-01T05:25:14.013","Y":21},{"X":"2026-12-01T05:26:14.07","Y":20.5},{"X":"2026-12-01T05:27:14.241","Y":20},{"X":"2026-12-01T05:29:14.325","Y":19.5},{"X":"2026-12-01T05:34:14.384","Y":19},{"X":"2026-12-01T05:48:13.877","Y":18.5},{"X":"2026-12-01T05:49:13.999","Y":19},{"X":"2026-12-01T05:51:14.285","Y":18.5},{"X":"2026-12-01T05:58:14.383","Y":18},{"X":"2026-12-01T06:00:00","Y":18},{"X":"2026-12-01T06:28:15.128","Y":17.5},{"X":"2026-12-01T06:29:15.107","Y":18},{"X":"2026-12-01T06:34:14.288","Y":17.5},{"X":"2026-12-01T06:37:14.445","Y":18},{"X":"2026-12-01T06:38:14.497","Y":17.5},{"X":"2026-12-01T06:39:14.384","Y":18},{"X":"2026-12-01T06:40:14.452","Y":17.5},{"X":"2026-12-01T06:43:14.716","Y":18},{"X":"2026-12-01T06:44:14.622","Y":17.5},{"X":"2026-12-01T06:48:14.712","Y":18},{"X":"2026-12-01T07:00:00","Y":18},{"X":"2026-12-01T08:00:00","Y":18},{"X":"2026-12-01T08:16:13.324","Y":18.5},{"X":"2026-12-01T08:17:13.435","Y":19},{"X":"2026-12-01T08:20:13.453","Y":18.5},{"X":"2026-12-01T08:21:13.502","Y":19},{"X":"2026-12-01T08:25:14.824","Y":18.5},{"X":"2026-12-01T08:28:13.868","Y":19},{"X":"2026-12-01T08:29:13.968","Y":18.5},{"X":"2026-12-01T08:34:13.881","Y":19},{"X":"2026-12-01T08:47:14.864","Y":18.5},{"X":"2026-12-01T08:48:14.942","Y":19},{"X":"2026-12-01T08:49:14.798","Y":18.5},{"X":"2026-12-01T08:55:13.856","Y":18},{"X":"2026-12-01T08:56:13.906","Y":18.5},{"X":"2026-12-01T08:58:13.973","Y":18},{"X":"2026-12-01T09:00:00","Y":18},{"X":"2026-12-01T10:00:00","Y":18},{"X":"2026-12-01T10:38:11.064","Y":18.5},{"X":"2026-12-01T10:41:11.61","Y":18},{"X":"2026-12-01T10:42:11.327","Y":18.5},{"X":"2026-12-01T10:56:55.914","Y":20.5},{"X":"2026-12-01T11:00:00","Y":20.5},{"X":"2026-12-01T11:05:55.552","Y":20},{"X":"2026-12-01T11:06:55.36","Y":20.5},{"X":"2026-12-01T11:24:56.48","Y":21},{"X":"2026-12-01T11:31:56.671","Y":21.5},{"X":"2026-12-01T11:33:56.865","Y":21},{"X":"2026-12-01T11:34:56.873","Y":21.5},{"X":"2026-12-01T11:35:56.997","Y":21},{"X":"2026-12-01T12:00:00","Y":21},{"X":"2026-12-01T12:31:51.329","Y":21},{"X":"2026-12-01T13:00:00","Y":21},{"X":"2026-12-01T13:48:01.838","Y":21.5},{"X":"2026-12-01T13:49:01.806","Y":21},{"X":"2026-12-01T14:00:00","Y":21},{"X":"2026-12-01T14:08:02.724","Y":21.5},{"X":"2026-12-01T14:09:02.724","Y":21},{"X":"2026-12-01T14:14:03.017","Y":21.5},{"X":"2026-12-01T14:15:03.159","Y":21},{"X":"2026-12-01T14:16:03.143","Y":21.5},{"X":"2026-12-01T14:17:02.287","Y":21},{"X":"2026-12-01T14:20:02.251","Y":21.5},{"X":"2026-12-01T14:21:02.581","Y":21},{"X":"2026-12-01T14:22:02.611","Y":21.5},{"X":"2026-12-01T14:25:02.558","Y":21},{"X":"2026-12-01T14:26:02.659","Y":21.5},{"X":"2026-12-01T14:27:02.676","Y":21},{"X":"2026-12-01T14:28:02.538","Y":21.5},{"X":"2026-12-01T14:30:02.636","Y":21},{"X":"2026-12-01T14:33:02.765","Y":21.5},{"X":"2026-12-01T14:34:03.737","Y":21},{"X":"2026-12-01T14:35:02.896","Y":21.5},{"X":"2026-12-01T14:37:02.868","Y":21},{"X":"2026-12-01T14:38:02.901","Y":21.5},{"X":"2026-12-01T14:45:02.604","Y":21},{"X":"2026-12-01T14:46:02.856","Y":21.5},{"X":"2026-12-01T15:00:00","Y":21.5},{"X":"2026-12-01T15:08:02.574","Y":21},{"X":"2026-12-01T15:11:03.006","Y":21.5},{"X":"2026-12-01T15:18:03.157","Y":21},{"X":"2026-12-01T15:20:03.112","Y":21.5},{"X":"2026-12-01T15:24:02.355","Y":21},{"X":"2026-12-01T15:25:02.358","Y":21.5},{"X":"2026-12-01T15:27:02.35","Y":21},{"X":"2026-12-01T15:36:02.851","Y":21.5},{"X":"2026-12-01T15:37:02.961","Y":21},{"X":"2026-12-01T15:41:03.131","Y":21.5},{"X":"2026-12-01T15:42:03.453","Y":21},{"X":"2026-12-01T15:50:03.504","Y":21.5},{"X":"2026-12-01T15:51:03.539","Y":21},{"X":"2026-12-01T16:00:00","Y":21},{"X":"2026-12-01T16:34:02.292","Y":21.5},{"X":"2026-12-01T16:35:02.365","Y":21},{"X":"2026-12-01T16:37:02.365","Y":21.5},{"X":"2026-12-01T16:38:02.415","Y":21},{"X":"2026-12-01T16:41:02.49","Y":21.5},{"X":"2026-12-01T16:47:02.935","Y":21},{"X":"2026-12-01T16:49:02.876","Y":21.5},{"X":"2026-12-01T17:00:00","Y":21.5},{"X":"2026-12-01T17:24:03.596","Y":22},{"X":"2026-12-01T17:25:03.646","Y":21.5},{"X":"2026-12-01T17:29:02.732","Y":22},{"X":"2026-12-01T17:30:02.629","Y":21.5},{"X":"2026-12-01T17:39:02.256","Y":22},{"X":"2026-12-01T17:40:02.12","Y":21.5},{"X":"2026-12-01T17:43:02.315","Y":22},{"X":"2026-12-01T17:45:02.354","Y":21.5},{"X":"2026-12-01T17:46:02.462","Y":22},{"X":"2026-12-01T17:48:02.55","Y":21.5},{"X":"2026-12-01T17:50:02.833","Y":22},{"X":"2026-12-01T17:51:02.689","Y":21.5},{"X":"2026-12-01T17:52:02.886","Y":22},{"X":"2026-12-01T17:53:02.843","Y":21.5},{"X":"2026-12-01T17:55:02.924","Y":22},{"X":"2026-12-01T17:57:02.917","Y":21.5},{"X":"2026-12-01T17:59:03.149","Y":22},{"X":"2026-12-01T18:00:00","Y":22},{"X":"2026-12-01T18:00:03.316","Y":21.5},{"X":"2026-12-01T18:28:03.282","Y":22},{"X":"2026-12-01T18:29:03.442","Y":21.5},{"X":"2026-12-01T18:38:02.731","Y":22},{"X":"2026-12-01T18:39:02.787","Y":21.5},{"X":"2026-12-01T18:40:03.803","Y":22},{"X":"2026-12-01T18:41:03.297","Y":21.5},{"X":"2026-12-01T18:44:02.402","Y":22},{"X":"2026-12-01T18:46:02.386","Y":21.5},{"X":"2026-12-01T18:49:02.569","Y":22},{"X":"2026-12-01T18:50:02.615","Y":21.5},{"X":"2026-12-01T18:52:02.822","Y":22},{"X":"2026-12-01T18:53:02.622","Y":21.5},{"X":"2026-12-01T18:56:02.823","Y":22},{"X":"2026-12-01T18:57:02.833","Y":21.5},{"X":"2026-12-01T19:00:00","Y":21.5},{"X":"2026-12-01T19:06:02.289","Y":21},{"X":"2026-12-01T19:07:02.246","Y":21.5},{"X":"2026-12-01T19:08:03.325","Y":21},{"X":"2026-12-01T19:13:56.0274407","Y":21}],"BackgroundColor":"#F1995D","BorderColor":"#F1995D","YAxisId":"yTemp","PointRadius":0,"LineTension":0,"BorderWidth":2,"Stepped":false,"SpanGaps":false,"IsNonInteractive":false,"Hidden":false},{"Id":"outside_temperature","Label":"REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.OUTDOOR_TEMPERATURE","Data":[{"X":"2026-12-01T04:02:13.183","Y":11},{"X":"2026-12-01T04:13:13.631","Y":13},{"X":"2026-12-01T04:14:13.677","Y":12},{"X":"2026-12-01T04:18:14.066","Y":11},{"X":"2026-12-01T04:23:14.047","Y":13},{"X":"2026-12-01T04:24:14.09","Y":12},{"X":"2026-12-01T04:28:14.347","Y":11},{"X":"2026-12-01T04:33:13.492","Y":13},{"X":"2026-12-01T04:34:14.558","Y":12},{"X":"2026-12-01T04:38:13.767","Y":11},{"X":"2026-12-01T04:45:15.178","Y":12},{"X":"2026-12-01T04:50:14.301","Y":11},{"X":"2026-12-01T04:56:14.559","Y":13},{"X":"2026-12-01T04:57:14.572","Y":12},{"X":"2026-12-01T05:00:00","Y":12},{"X":"2026-12-01T05:02:14.778","Y":11},{"X":"2026-12-01T05:08:13.382","Y":13},{"X":"2026-12-01T05:09:13.267","Y":12},{"X":"2026-12-01T05:14:13.552","Y":11},{"X":"2026-12-01T05:18:13.731","Y":13},{"X":"2026-12-01T05:20:13.794","Y":12},{"X":"2026-12-01T05:23:13.914","Y":11},{"X":"2026-12-01T05:29:14.325","Y":13},{"X":"2026-12-01T05:30:14.324","Y":12},{"X":"2026-12-01T06:00:00","Y":12},{"X":"2026-12-01T07:00:00","Y":12},{"X":"2026-12-01T08:00:00","Y":12},{"X":"2026-12-01T09:00:00","Y":12},{"X":"2026-12-01T10:00:00","Y":12},{"X":"2026-12-01T11:00:00","Y":12},{"X":"2026-12-01T12:00:00","Y":12},{"X":"2026-12-01T13:00:00","Y":12},{"X":"2026-12-01T14:00:00","Y":12},{"X":"2026-12-01T15:00:00","Y":12},{"X":"2026-12-01T16:00:00","Y":12},{"X":"2026-12-01T17:00:00","Y":12},{"X":"2026-12-01T18:00:00","Y":12},{"X":"2026-12-01T19:00:00","Y":12},{"X":"2026-12-01T19:13:56.0274407","Y":12}],"BackgroundColor":"#156082","BorderColor":"#156082","YAxisId":"yTemp","PointRadius":0,"LineTension":0,"BorderWidth":2,"Stepped":false,"SpanGaps":false,"IsNonInteractive":false,"Hidden":false}],"Annotations":[{"Type":"box","XMin":"2026-12-01T12:03:35.953","XMax":"2026-12-01T12:31:46.153","BackgroundColor":"rgba(169,169,169,
+        1)","BorderWidth":0},{"Type":"box","XMin":"2026-12-01T10:49:39.723","XMax":"2026-12-01T10:55:36.891","BackgroundColor":"rgba(169,169,169,
+        1)","BorderWidth":0},{"Type":"box","XMin":"2026-12-01T10:01:42.711","XMax":"2026-12-01T10:02:16.439","BackgroundColor":"rgba(169,169,169,
+        1)","BorderWidth":0},{"Type":"box","XMin":"2026-11-26T13:25:57.692","XMax":"2026-11-26T13:46:36.823","BackgroundColor":"rgba(169,169,169,
+        1)","BorderWidth":0}],"PreviousTriggers":[{"Trigger":"2026-12-01T12:31:51.329","Measure":"set_temperature","Value":20},{"Trigger":"2026-12-01T00:09:14.033","Measure":"room_temperature","Value":17},{"Trigger":"2026-12-01T04:02:13.183","Measure":"outside_temperature","Value":11}],"TimeUnit":0,"StepSize":15,"From":"2026-12-01T00:00:00","To":"2026-12-02T00:00:00","AnnotationLegends":[{"Label":"REPORT.COMFORT_GRAPH.OVERLAY_KEY.HEATING","BackgroundColor":"rgba(241,153,93,0.5)","HasData":false},{"Label":"REPORT.COMFORT_GRAPH.OVERLAY_KEY.COOLING","BackgroundColor":"rgba(205,241,255,0.5)","HasData":false},{"Label":"REPORT.COMFORT_GRAPH.OVERLAY_KEY.DRY","BackgroundColor":"rgba(2,177,164,0.5)","HasData":false},{"Label":"REPORT.COMFORT_GRAPH.OVERLAY_KEY.FAN","BackgroundColor":"rgba(32,63,104,0.5)","HasData":false},{"Label":"REPORT.COMFORT_GRAPH.OVERLAY_KEY.AUTOMATIC","BackgroundColor":"rgba(61,223,119,0.5)","HasData":false}]}]'
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '12521'
+      Content-Type:
+      - application/json; charset=utf-8
+      Date:
+      - Tue, 01 Dec 2026 19:13:56 GMT
+      Server:
+      - Kestrel
+      apigw-requestid:
+      - HuFiNh7DjoEEJmA=
+    status:
+      code: 200
+      message: OK
+version: 1
