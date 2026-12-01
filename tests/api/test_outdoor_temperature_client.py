@@ -8,6 +8,7 @@ import pytest
 from freezegun import freeze_time
 
 from custom_components.melcloudhome.api.client import MELCloudHomeClient
+from custom_components.melcloudhome.api.exceptions import ServiceUnavailableError
 from custom_components.melcloudhome.api.parsing import get_key, parse_api_timestamp
 
 
@@ -281,58 +282,132 @@ def test_get_key_is_case_insensitive() -> None:
     assert get_key(None, "x") is None
 
 
-@freeze_time("2026-02-03 12:30:45", real_asyncio=True)
-@pytest.mark.asyncio
-async def test_get_outdoor_temperature_calls_api_correctly(mocker):
-    """Test that get_outdoor_temperature queries Hourly with a 48h window.
+def _day(day: str, points: list[dict[str, Any]]) -> list:
+    nxt = (datetime.fromisoformat(day) + timedelta(days=1)).date().isoformat()
+    return _pascal_report(points, f"{day}T00:00:00", f"{nxt}T00:00:00")
 
-    The "to" timestamp is truncated to whole minutes, the only form whose
-    echo has been measured.
-    """
-    client = MELCloudHomeClient()
 
-    # Mock _api_request to capture params
-    mock_request = mocker.patch.object(
-        client,
-        "_api_request",
-        return_value={
-            "to": "2026-02-03T12:30:00",
-            "datasets": [
-                {
-                    "label": "REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.OUTDOOR_TEMPERATURE",
-                    "data": [{"x": "2026-02-03T12:00:23", "y": 12.0}],
-                }
-            ],
-        },
-    )
+TODAY_WITH_READING = _day("2026-12-01", TODAY_POINTS)
+TODAY_ECHO_ONLY = _day(
+    "2026-12-01",
+    [
+        {"X": "2026-12-01T17:00:00", "Y": 12},
+        {"X": "2026-12-01T17:46:43.3116483", "Y": 12},
+    ],
+)
+YESTERDAY_WITH_READING = _day(
+    "2026-11-30",
+    [
+        {"X": "2026-11-30T21:12:00.5", "Y": 9},
+        {"X": "2026-11-30T23:00:00", "Y": 9},
+        {"X": "2026-12-01T00:00:00", "Y": 9},
+    ],
+)
 
-    result = await client.get_outdoor_temperature("test-unit-id")
 
-    # Verify request was called with correct params
-    mock_request.assert_called_once()
-    call_args = mock_request.call_args
-    assert call_args[0][0] == "GET"
-    assert call_args[0][1] == "/report/v1/trendsummary"
+class TestGetOutdoorTemperatureDayWindow:
+    """trendsummary returns the whole unit-local day naming `from` (ADR-031)."""
 
-    params = call_args[1]["params"]
-    assert params["unitId"] == "test-unit-id"
-    assert params["period"] == "Hourly"
-    # Verify timestamp format (7 zeros for nanoseconds)
-    assert params["from"].endswith(".0000000Z")
-    assert params["to"].endswith(".0000000Z")
-    # "to" is now (12:30:45) truncated to seconds=0
-    to_dt = datetime.strptime(params["to"], "%Y-%m-%dT%H:%M:%S.0000000Z").replace(
-        tzinfo=UTC
-    )
-    from_dt = datetime.strptime(params["from"], "%Y-%m-%dT%H:%M:%S.0000000Z").replace(
-        tzinfo=UTC
-    )
-    assert to_dt == datetime(2026, 2, 3, 12, 30, 0, tzinfo=UTC)
-    # 48h window so units idle for a day or two still return their last readings
-    assert to_dt - from_dt == timedelta(hours=48)
+    @freeze_time("2026-12-01T18:00:00Z", real_asyncio=True)
+    @pytest.mark.asyncio
+    async def test_request_has_no_offset_and_is_hourly(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client, "_api_request", return_value=TODAY_WITH_READING
+        )
+        result = await client.get_outdoor_temperature("u")
+        req.assert_called_once()
+        assert req.call_args.args[:2] == ("GET", "/report/v1/trendsummary")
+        assert req.call_args.kwargs["params"] == {
+            "unitId": "u",
+            "period": "Hourly",
+            "from": "2026-12-01T12:00:00.0000000",
+            "to": "2026-12-01T13:00:00.0000000",
+        }
+        assert result == (12.0, datetime(2026, 12, 1, 5, 30, 14, 324000, tzinfo=UTC))
 
-    # Verify result
-    assert result == (12.0, datetime(2026, 2, 3, 12, 0, 23, tzinfo=UTC))
+    @freeze_time("2026-12-01T22:30:00Z", real_asyncio=True)  # 00:30 12-02 Helsinki
+    @pytest.mark.asyncio
+    async def test_today_is_the_units_local_date(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client, "_api_request", return_value=TODAY_WITH_READING
+        )
+        await client.get_outdoor_temperature("u", ZoneInfo("Europe/Helsinki"))
+        assert req.call_args.kwargs["params"]["from"] == "2026-12-02T12:00:00.0000000"
+
+    @freeze_time("2026-12-01T03:00:00Z", real_asyncio=True)  # 22:00 11-30 New York
+    @pytest.mark.asyncio
+    async def test_new_york_unit_uses_its_own_date(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client, "_api_request", return_value=TODAY_WITH_READING
+        )
+        await client.get_outdoor_temperature("u", ZoneInfo("America/New_York"))
+        assert req.call_args.kwargs["params"]["from"] == "2026-11-30T12:00:00.0000000"
+
+    @freeze_time("2026-12-01T18:00:00Z", real_asyncio=True)
+    @pytest.mark.asyncio
+    async def test_idle_today_falls_back_to_yesterday(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client,
+            "_api_request",
+            side_effect=[TODAY_ECHO_ONLY, YESTERDAY_WITH_READING],
+        )
+        result = await client.get_outdoor_temperature("u")
+        assert req.call_count == 2
+        assert req.call_args.kwargs["params"]["from"] == "2026-11-30T12:00:00.0000000"
+        assert result == (9.0, datetime(2026, 11, 30, 21, 12, 0, 500000, tzinfo=UTC))
+
+    @freeze_time("2026-03-30T00:30:00+01:00", real_asyncio=True)
+    @pytest.mark.asyncio
+    async def test_yesterday_is_the_previous_date_after_a_short_day(self, mocker):
+        # 00:30 BST on the day after the spring-forward: 03-29 was 23 hours
+        # long, so "now minus 24 h" would name 03-28.
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client,
+            "_api_request",
+            side_effect=[TODAY_ECHO_ONLY, YESTERDAY_WITH_READING],
+        )
+        await client.get_outdoor_temperature("u", ZoneInfo("Europe/London"))
+        requested = [c.kwargs["params"]["from"] for c in req.call_args_list]
+        assert requested == [
+            "2026-03-30T12:00:00.0000000",
+            "2026-03-29T12:00:00.0000000",
+        ]
+
+    @pytest.mark.asyncio
+    async def test_today_error_does_not_request_yesterday(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client, "_api_request", side_effect=ServiceUnavailableError(500)
+        )
+        with pytest.raises(ServiceUnavailableError):
+            await client.get_outdoor_temperature("u")
+        assert req.call_count == 1
+
+    @pytest.mark.asyncio
+    async def test_yesterday_error_propagates(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client,
+            "_api_request",
+            side_effect=[TODAY_ECHO_ONLY, ServiceUnavailableError(500)],
+        )
+        with pytest.raises(ServiceUnavailableError):
+            await client.get_outdoor_temperature("u")
+        assert req.call_count == 2
+
+    @pytest.mark.asyncio
+    async def test_both_days_empty_returns_none(self, mocker):
+        client = MELCloudHomeClient()
+        req = mocker.patch.object(
+            client, "_api_request", side_effect=[TODAY_ECHO_ONLY, TODAY_ECHO_ONLY]
+        )
+        assert await client.get_outdoor_temperature("u") is None
+        assert req.call_count == 2
 
 
 @pytest.mark.asyncio

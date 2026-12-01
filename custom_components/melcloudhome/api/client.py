@@ -9,7 +9,7 @@ Provides unified API access using the Facade pattern:
 import asyncio
 import logging
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta, tzinfo
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
 
 import aiohttp
@@ -512,11 +512,11 @@ class MELCloudHomeClient:
         log_label: str,
         tz: tzinfo = UTC,
     ) -> Reading | None:
-        """Shared implementation for get_outdoor_temperature/get_atw_outdoor_temperature.
+        """Query a /report/v1/ endpoint over `lookback` and parse its outdoor reading.
 
-        Both query a /report/v1/ endpoint with period=Hourly and parse the
-        same response shape via _parse_outdoor_temp - they differ only in
-        endpoint, lookback window, and log wording.
+        Serves get_atw_outdoor_temperature (comfort-graph) only. The ATA
+        trendsummary request no longer fits this shape: it names one local day
+        instead of a UTC window (see get_outdoor_temperature, ADR-031).
 
         Raises whatever _api_request/_parse_outdoor_temp raise - callers
         must handle failures. This is deliberate: a real error (e.g. a 500)
@@ -538,6 +538,17 @@ class MELCloudHomeClient:
             return None
         return self._parse_outdoor_temp(response, tz)
 
+    @staticmethod
+    def _trendsummary_day_params(unit_id: str, day: date) -> dict[str, str]:
+        """Build the trendsummary query that names one unit-local day."""
+        return {
+            "unitId": unit_id,
+            "period": "Hourly",
+            # Names the day only; the server returns the whole local day (see get_outdoor_temperature).
+            "from": f"{day.isoformat()}T12:00:00.0000000",
+            "to": f"{day.isoformat()}T13:00:00.0000000",
+        }
+
     async def get_outdoor_temperature(
         self, unit_id: str, tz: tzinfo = UTC
     ) -> Reading | None:
@@ -550,21 +561,54 @@ class MELCloudHomeClient:
         quality problems, plus a midnight-rollover artifact where the freshest
         Daily label leads the query time by up to an hour).
 
-        48h lookback: idle units stop uploading, so a short window returns
-        nothing for them (#111), while the server slows sharply past ~72h and
-        500s at 7 days (#258). The coordinator keeps the previous value when
-        this returns None.
+        How the request window works (ADR-031):
+
+        1. The server returns the WHOLE unit-local day that contains "from",
+           from local midnight up to now (or to the next midnight for a past
+           day). It ignores "to" and the hour in "from": a request "from
+           12:00" still returns a reading taken at 05:30 that morning.
+        2. So "from" only names the day. It is set to local noon because noon
+           is 12 hours from either midnight: the named day is the same whether
+           the server reads the bound as unit-local time or as UTC. For a
+           UTC-5 unit, noon read as UTC is 07:00 local, still the same date;
+           midnight read as UTC would be 19:00 the previous day. This holds
+           for any offset under 12 hours.
+        3. The bounds carry no "Z" or offset, unlike every other report
+           request (_report_params): trendsummary answers HTTP 500 to a bound
+           with an offset.
+        4. Yesterday is requested only when today holds no genuine reading.
+           Units upload outdoor temperature only while running, so an idle
+           unit's newest reading can be from the day before (#111). Either
+           call failing raises, so a failure stays distinguishable from "no
+           reading" (#251); the coordinator keeps the previous value on None.
+
+        The day is chosen in the unit's own zone, and yesterday is the
+        previous calendar date, never "now minus 24 hours", which names the
+        wrong date the night after a 23-hour DST day.
 
         Args:
             unit_id: ATA unit UUID
+            tz: the unit's timezone; stamps and the day are read in it
 
         Returns:
             A Reading (temperature in Celsius, UTC-aware datetime of the
-            reading), or None if not available
+            reading), or None if neither day holds a genuine reading
         """
-        return await self._get_report_outdoor_temperature(
-            API_REPORT_TRENDSUMMARY, unit_id, timedelta(hours=48), "trendsummary", tz
-        )
+        today = datetime.now(tz).date()
+        for day in (today, today - timedelta(days=1)):
+            params = self._trendsummary_day_params(unit_id, day)
+            response = await self._api_request(
+                "GET", API_REPORT_TRENDSUMMARY, params=params
+            )
+            if response is None:
+                _LOGGER.debug(
+                    "trendsummary returned None for unit %s (day=%s)", unit_id, day
+                )
+                continue
+            reading = self._parse_outdoor_temp(response, tz, drop_final=True)
+            if reading is not None:
+                return reading
+        return None
 
     async def get_atw_outdoor_temperature(
         self, unit_id: str, tz: tzinfo = UTC
