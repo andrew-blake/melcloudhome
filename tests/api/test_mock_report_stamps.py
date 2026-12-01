@@ -17,7 +17,8 @@ zone, so naive UTC would still be wrong - the conversion would run on the wrong
 input and every age would be out by the offset. These tests pin the zone too.
 """
 
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -75,7 +76,6 @@ def _stamps(payload) -> list[str]:
     [
         ("/report/v1/internaltemperatures", ATW_UNIT),
         ("/report/v1/comfort-graph", ATW_UNIT),
-        ("/report/v1/trendsummary", ATA_UNIT),
     ],
 )
 async def test_report_stamps_carry_no_offset(mock_client, endpoint, unit_id):
@@ -162,3 +162,85 @@ async def test_the_two_zones_disagree_by_an_hour(mock_client):
         f"Europe/London stamp {stamps[ATW_UNIT].isoformat()} differ by {delta}, "
         "expected exactly 1h (CEST vs BST in August)"
     )
+
+
+# trendsummary since 2026-11-30 (ADR-031): a naive `from` names one unit-local
+# day and the server returns all of it, in PascalCase, ending in a synthetic
+# point. An offset bound is a 500. Its tests live apart from WINDOW, which
+# keeps the Z form the other report endpoints still take.
+
+
+def _trend_params(day: date) -> dict[str, str]:
+    return {
+        "unitId": ATA_UNIT,
+        "period": "Hourly",
+        "from": f"{day.isoformat()}T12:00:00.0000000",
+        "to": f"{day.isoformat()}T13:00:00.0000000",
+    }
+
+
+def _london_today() -> date:
+    return datetime.now(UTC).astimezone(ZoneInfo("Europe/London")).date()
+
+
+async def _trend(mock_client, params) -> Any:
+    resp = await mock_client.get(
+        "/report/v1/trendsummary", params=params, headers=BEARER
+    )
+    assert resp.status == 200
+    payload = await resp.json(content_type=None)
+    assert isinstance(payload, list)
+    return payload[0]
+
+
+def _outdoor(report: Any) -> Any:
+    [dataset] = [d for d in report["Datasets"] if d["Id"] == "outside_temperature"]
+    return dataset["Data"]
+
+
+@pytest.mark.parametrize(
+    "bound", ["2026-12-01T12:00:00.0000000Z", "2026-12-01T12:00:00.0000000+01:00"]
+)
+async def test_trendsummary_rejects_offset_bounds(mock_client, bound):
+    resp = await mock_client.get(
+        "/report/v1/trendsummary",
+        params={"unitId": ATA_UNIT, "period": "Hourly", "from": bound, "to": bound},
+        headers=BEARER,
+    )
+    assert resp.status == 500
+
+
+async def test_trendsummary_returns_the_whole_local_day(mock_client):
+    day = _london_today()
+    report = await _trend(mock_client, _trend_params(day))
+    assert report["From"] == f"{day.isoformat()}T00:00:00"
+    assert report["To"] == f"{(day + timedelta(days=1)).isoformat()}T00:00:00"
+    # A noon `from` still returns the morning's readings.
+    assert any(p["X"] < f"{day.isoformat()}T12:00:00" for p in _outdoor(report))
+
+
+async def test_trendsummary_today_ends_in_a_now_echo(mock_client):
+    report = await _trend(mock_client, _trend_params(_london_today()))
+    final = _outdoor(report)[-1]["X"]
+    assert final != report["To"]
+    assert len(final.rsplit(".", 1)[1]) == 7  # 7 fractional digits
+    stamps = [p["X"] for d in report["Datasets"] for p in d["Data"]]
+    assert not [s for s in stamps if s.endswith("Z") or "+" in s[10:]]
+
+
+async def test_trendsummary_past_day_ends_on_the_next_midnight(mock_client):
+    report = await _trend(
+        mock_client, _trend_params(_london_today() - timedelta(days=1))
+    )
+    assert _outdoor(report)[-1]["X"] == report["To"]
+
+
+async def test_trendsummary_yields_a_genuine_reading(mock_client):
+    from custom_components.melcloudhome.api.client import MELCloudHomeClient
+
+    report = await _trend(mock_client, _trend_params(_london_today()))
+    reading = MELCloudHomeClient()._parse_outdoor_temp(
+        [report], ZoneInfo("Europe/London"), drop_final=True
+    )
+    assert reading is not None
+    assert (reading.recorded_at.minute, reading.recorded_at.second) != (0, 0)

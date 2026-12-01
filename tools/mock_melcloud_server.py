@@ -1300,91 +1300,104 @@ class MockMELCloudServer:
         return from_time, to_time
 
     async def get_trend_summary(self, request: web.Request) -> web.Response:
-        """GET /report/v1/trendsummary - Temperature trend data."""
+        """GET /report/v1/trendsummary - Temperature trend data.
+
+        Models the real endpoint as it behaves since 2026-11-30, which is why
+        it does not use _parse_report_window like the other report handlers:
+
+        - A bound with "Z" or an offset is an HTTP 500.
+        - A naive "from" only names a day: the response is the whole
+          unit-local day containing it, from 00:00 to now (or to the next
+          midnight for a past day). "to" is ignored.
+        - Keys are PascalCase and the body is a one-element list.
+        - Genuine readings carry millisecond stamps; hourly HH:00:00 points
+          repeat the last value; every dataset ends in a synthetic point,
+          stamped at "now" with 7 fractional digits for today, or equal to
+          "To" for a past day.
+        """
         unit_id = request.query.get("unitId")
 
         if not unit_id:
             return web.json_response({"error": "unitId required"}, status=400)
 
-        from_time, to_time = self._parse_report_window(request, unit_id)
+        try:
+            bounds = [
+                datetime.fromisoformat(request.query[k].replace(".0000000", ""))
+                for k in ("from", "to")
+                if k in request.query
+            ]
+        except ValueError:
+            return web.json_response({"error": "bad from/to"}, status=400)
+        if not bounds or any(b.tzinfo is not None for b in bounds):
+            return web.Response(status=500, text="Internal Server Error")
 
-        # Generate datapoints (every 10 minutes). Like the real API, genuine
-        # readings carry arbitrary seconds (here :26) while synthetic points
-        # are seconds-aligned: the response ends with an echo of the query's
-        # "to" timestamp repeating the last value, which clients must not
-        # mistake for a reading.
-        datapoints_room = []
-        datapoints_set = []
-        datapoints_outdoor = []
+        zone = ZoneInfo(self._unit_timezone(unit_id))
+        now_local = datetime.now(UTC).astimezone(zone).replace(tzinfo=None)
+        day_start = bounds[0].replace(hour=0, minute=0, second=0, microsecond=0)
+        day_end = day_start + timedelta(days=1)
+        is_today = day_start.date() == now_local.date()
+        end = now_local if is_today else day_end
 
-        current = from_time.replace(second=26)
-        while current <= to_time:
-            timestamp = current.isoformat()
-            datapoints_room.append({"x": timestamp, "y": 20.5})
-            datapoints_set.append({"x": timestamp, "y": 21.0})
-            datapoints_outdoor.append({"x": timestamp, "y": 12.0})
-            current += timedelta(minutes=10)
-
-        # Synthetic to-echo point (server pads the chart to "now"). Like the
-        # real API, the response's top-level "to" carries the same local stamp.
-        echo = to_time.isoformat()
-        datapoints_room.append({"x": echo, "y": 20.5})
-        datapoints_set.append({"x": echo, "y": 21.0})
-        datapoints_outdoor.append({"x": echo, "y": 12.0})
+        def series(value: float) -> list[dict[str, Any]]:
+            points: list[dict[str, Any]] = []
+            current = day_start + timedelta(seconds=26, milliseconds=123)
+            while current < end:
+                points.append(
+                    {"X": current.isoformat(timespec="milliseconds"), "Y": value}
+                )
+                current += timedelta(minutes=10)
+            hour = day_start + timedelta(hours=1)
+            while hour <= end:  # hourly carry-forwards
+                points.append({"X": hour.isoformat(), "Y": value})
+                hour += timedelta(hours=1)
+            points.sort(key=lambda p: p["X"])
+            if points and points[-1]["X"] == day_end.isoformat():
+                points.pop()  # re-added below as the final point
+            final = (
+                now_local.isoformat(timespec="microseconds") + "0"
+                if is_today
+                else day_end.isoformat()
+            )
+            if day_start <= now_local:
+                points.append({"X": final, "Y": value})
+            return points
 
         # Check if device has outdoor sensor (Living Room AC has it, Bedroom doesn't)
         has_outdoor_sensor = unit_id == "0efc1234-5678-9abc-def0-1234567887db"
 
+        label = "REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS."
         datasets = [
             {
-                "label": "REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.ROOM_TEMPERATURE",
-                "data": datapoints_room,
-                "backgroundColor": "#F1995D",
-                "borderColor": "#F1995D",
-                "yAxisId": "yTemp",
-                "pointRadius": 0,
-                "lineTension": 0,
-                "borderWidth": 2,
-                "stepped": True,
-                "spanGaps": False,
-                "isNonInteractive": False,
+                "Id": "set_temperature",
+                "Label": label + "SET_TEMPERATURE",
+                "Data": series(21.0),
             },
             {
-                "label": "REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.SET_TEMPERATURE",
-                "data": datapoints_set,
-                "backgroundColor": "#36BC6A",
-                "borderColor": "#36BC6A",
-                "yAxisId": "yTemp",
-                "pointRadius": 0,
-                "lineTension": 0,
-                "borderWidth": 2,
-                "stepped": True,
-                "spanGaps": False,
-                "isNonInteractive": False,
+                "Id": "room_temperature",
+                "Label": label + "ROOM_TEMPERATURE",
+                "Data": series(20.5),
             },
         ]
-
-        # Add outdoor temp dataset only for devices with sensor
         if has_outdoor_sensor:
             datasets.append(
                 {
-                    "label": "REPORT.TREND_SUMMARY_REPORT.DATASET.LABELS.OUTDOOR_TEMPERATURE",
-                    "data": datapoints_outdoor,
-                    "backgroundColor": "#156082",
-                    "borderColor": "#156082",
-                    "yAxisId": "yTemp",
-                    "pointRadius": 0,
-                    "lineTension": 0,
-                    "borderWidth": 2,
-                    "stepped": True,
-                    "spanGaps": False,
-                    "isNonInteractive": False,
+                    "Id": "outside_temperature",
+                    "Label": label + "OUTDOOR_TEMPERATURE",
+                    "Data": series(12.0),
                 }
             )
 
         return web.Response(
             text=json.dumps(
-                {"datasets": datasets, "annotations": [], "to": to_time.isoformat()}
+                [
+                    {
+                        "ReportPeriod": 0,
+                        "Datasets": datasets,
+                        "Annotations": [],
+                        "From": day_start.isoformat(),
+                        "To": day_end.isoformat(),
+                    }
+                ]
             ),
             content_type="text/plain",
             charset="utf-8",
