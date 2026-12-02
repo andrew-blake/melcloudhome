@@ -19,6 +19,8 @@ Home Assistant custom integration for **MELCloud Home**.
 
 **Some default labels change.** An air conditioner's climate entity now shows the device's name. The A/C fan and the heat pump's system power switch, tank and zones are named in the Home Assistant language.
 
+**Outdoor temperature on air-to-air units updates again.** On 30 November 2026 MELCloud changed the report this temperature is read from. The sensor stopped updating, then showed `unknown` once Home Assistant restarted ([#423](https://github.com/andrew-blake/melcloudhome/issues/423)). An idle unit's reading can be from the previous day. The `last_reading` attribute shows when it was taken.
+
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 
 ## Features

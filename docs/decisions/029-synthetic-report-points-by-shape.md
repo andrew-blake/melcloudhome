@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-11-13
 **Amends:** [ADR-023](023-atw-water-temperatures-from-report.md) (its "Synthetic points are stripped by the shared rule" bullet)
+**Amended by:** [ADR-031](031-trendsummary-one-local-day.md) (`trendsummary` is the exception: its final point is dropped by position)
 **Relates to:** [ADR-022](022-reading-provenance.md) (`last_reading`), [ADR-027](027-atw-energy-from-combined-energy.md) (a synthetic midnight point on another report)
 **Decision Makers:** @andrew-blake
 
