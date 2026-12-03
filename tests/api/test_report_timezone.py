@@ -78,3 +78,16 @@ def test_parse_outdoor_temp_converts_from_the_unit_timezone(client):
     assert reading.value == 15
     # Europe/London is UTC+1 in August.
     assert reading.recorded_at == datetime(2026, 8, 24, 7, 21, 14, tzinfo=UTC)
+
+
+@freeze_time("2026-08-24 08:00:00", real_asyncio=True)
+@pytest.mark.asyncio
+async def test_trendsummary_request_carries_no_offset(client, mocker):
+    # trendsummary 500s on any bound with Z or an offset (ADR-031); the other
+    # report endpoints keep _report_params and its Z (tests above).
+    req = mocker.patch.object(client, "_api_request", return_value=None)
+    await client.get_outdoor_temperature(UNIT, STOCKHOLM)
+    for call in req.call_args_list:
+        for bound in (call.kwargs["params"]["from"], call.kwargs["params"]["to"]):
+            assert "Z" not in bound
+            assert "+" not in bound
