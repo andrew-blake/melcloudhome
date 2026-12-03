@@ -13,7 +13,7 @@ Home Assistant custom integration for **MELCloud Home**.
 
 ## What's New in v2.7.0
 
-**Entity names set before Home Assistant 2026.11 are kept.** Home Assistant 2026.11 puts the device name in front of entity names, and saves the earlier name of any renamed entity. Earlier versions of this integration made Home Assistant forget those saved names when it first starts on 2026.11 ([#403](https://github.com/andrew-blake/melcloudhome/issues/403)). Install this version before upgrading Home Assistant to 2026.11. Names already forgotten can't be brought back.
+**Entity names set before Home Assistant 2026.11 are kept if this version is installed before Home Assistant first starts on 2026.11.** Home Assistant 2026.11 puts the device name in front of entity names, and saves the earlier name of any renamed entity. Earlier versions of this integration made Home Assistant forget those saved names when it first starts on 2026.11 ([#403](https://github.com/andrew-blake/melcloudhome/issues/403)). Names that were already forgotten can't be brought back.
 
 **New devices are named after the unit in the MELCloud Home account.** Home Assistant builds their entity IDs from the chosen area, the device name and the entity name. Existing entity IDs don't change, so automations keep working.
 
