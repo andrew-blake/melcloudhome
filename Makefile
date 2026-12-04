@@ -9,7 +9,8 @@ install:  ## Install development dependencies
 	pip install pre-commit ruff mypy
 	pre-commit install
 	git config hook.release-tag-guard.event pre-push
-	git config hook.release-tag-guard.command scripts/pre-push-check-release-tag.sh
+	@# ponytail: skips on checkouts that predate the script, so their pushes aren't blocked
+	git config hook.release-tag-guard.command '[ ! -x scripts/pre-push-check-release-tag.sh ] || scripts/pre-push-check-release-tag.sh'
 
 lint:  ## Run ruff linter
 	uv run ruff check custom_components/
