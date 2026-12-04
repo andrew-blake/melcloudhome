@@ -5,11 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.7.0] - 2026-11-28
+## [2.7.0] - 2026-12-03
 
 ### Fixed
 
-- **Entity names set before Home Assistant 2026.11 are kept.** Earlier versions of this integration made Home Assistant forget them when it first starts on 2026.11. Install this version before upgrading Home Assistant to 2026.11. Names already forgotten can't be brought back. Removing the integration and adding it again also forgets them for good. (#403)
+- **Entity names set before Home Assistant 2026.11 are kept if this version is installed before Home Assistant first starts on 2026.11.** Earlier versions of this integration made Home Assistant forget the names on that first start. Names that were already forgotten can't be brought back. Removing the integration and adding it again also makes Home Assistant forget the names. (#403)
 - **Outdoor temperature on air-to-air units updates again.** On 30 November 2026 MELCloud changed the report the integration reads this temperature from. After the change the sensor stopped updating. It showed `unknown` once Home Assistant restarted. The log showed a "MELCloud service unavailable during outdoor temperature, backing off" warning for each unit on every poll. Because a unit reports outdoor temperature only while it runs, an idle unit's reading can be from the previous day. The sensor's `last_reading` attribute shows when the reading was taken. (#423)
 
 ### Changed
