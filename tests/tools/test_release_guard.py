@@ -44,6 +44,9 @@ def test_stable_refused_on_same_day_as_last_beta() -> None:
         "2.7.0", date(2026, 12, 2), {"v2.7.0-beta.2": date(2026, 12, 2)}
     )
     assert msg and "must be later than" in msg
+    # The PR may already have merged with the beta's date: say what to do instead.
+    assert "same day" in msg and "later day" in msg
+    assert "Merge the graduation PR first" not in msg
 
 
 def test_stable_allowed_after_graduation() -> None:

@@ -85,10 +85,17 @@ def stable_problem(
     if heading_date is not None and heading_date > tag_date:
         return None
     shown = heading_date.isoformat() if heading_date else "missing"
+    if heading_date == tag_date:
+        action = (
+            f"The graduation is dated the same day as {tag}: on a later day, "
+            f"re-date [{version}] to that day in a new PR, merge it, then tag"
+        )
+    else:
+        action = "Merge the graduation PR first"
     return (
         f"Refusing to tag v{version}: the [{version}] CHANGELOG date ({shown}) "
         f"must be later than {tag} ({tag_date.isoformat()}), so a graduation "
-        "can't share the last beta's date. Merge the graduation PR first "
+        f"can't share the last beta's date. {action} "
         '(docs/release-process.md, "Graduating").'
     )
 
