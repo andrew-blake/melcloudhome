@@ -183,3 +183,55 @@ def test_cli_reads_files_at_commit_not_worktree(
     _git(repo, "update-ref", "-d", "refs/remotes/origin/main")
     assert main(["--kind", "stable", "--commit", sha_b]) == 1
     assert "origin/main" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not on PATH")
+def test_verify_tag_checks_an_existing_tag_at_its_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """--verify-tag (the pre-push hook) checks a tag however it was made."""
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    repo = tmp_path
+    _git(repo, "init", "-q", "-b", "main")
+    _write_release_files(repo, "2.7.0", "2026-11-28")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "A: beta")
+    sha_a = _git(repo, "rev-parse", "HEAD")
+    beta_date = {"GIT_COMMITTER_DATE": "2026-12-02T10:00:00Z"}
+    _git(repo, "tag", "-a", "v2.7.0-beta.1", "-m", "b", sha_a, env=beta_date)
+    _write_release_files(repo, "2.7.0", "2026-12-03")
+    _git(repo, "commit", "-q", "-am", "B: graduation")
+    sha_b = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/main", sha_b)
+    _write_release_files(repo, "2.7.0", "2026-12-04")
+    _git(repo, "commit", "-q", "-am", "C: not on origin/main")
+    monkeypatch.chdir(repo)
+    capsys.readouterr()
+
+    assert main(["--verify-tag", "v2.7.0-beta.1"]) == 0
+
+    _git(repo, "tag", "-a", "v2.7.0-beta.2", "-m", "b", "HEAD")
+    assert main(["--verify-tag", "v2.7.0-beta.2"]) == 1
+    assert "origin/main" in capsys.readouterr().err
+
+    _git(repo, "tag", "-a", "v2.7.0", "-m", "s", sha_a)
+    assert main(["--verify-tag", "v2.7.0"]) == 1
+    assert "must be later than" in capsys.readouterr().err
+
+    _git(repo, "tag", "-d", "v2.7.0")
+    _git(repo, "tag", "-d", "v2.7.0-beta.2")
+    _git(repo, "tag", "-a", "v2.7.0", "-m", "s", sha_b)
+    assert main(["--verify-tag", "v2.7.0"]) == 0
+
+    _git(repo, "tag", "-a", "v2.7.0-beta.3", "-m", "b", sha_b)
+    assert main(["--verify-tag", "v2.7.0-beta.3"]) == 1
+    assert "already released" in capsys.readouterr().err
+
+    _git(repo, "tag", "-a", "v2.7.1", "-m", "s", sha_b)
+    assert main(["--verify-tag", "v2.7.1"]) == 1
+    assert "manifest" in capsys.readouterr().err
+
+    _git(repo, "tag", "vfoo", sha_b)
+    assert main(["--verify-tag", "vfoo"]) == 1
+    assert "not a release tag name" in capsys.readouterr().err

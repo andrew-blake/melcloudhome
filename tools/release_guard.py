@@ -110,16 +110,15 @@ def _show(sha: str, path: str) -> str:
         raise RefusedError(f"{path} not found at {sha[:7]}") from err
 
 
-def _decide(kind: str, commit: str) -> str:
-    if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
-        raise RefusedError(
-            f"COMMIT must be a hex SHA (7-40 chars), not {commit!r}: "
-            "name the verified merge commit."
-        )
+def _resolve(ref: str, label: str) -> str:
     try:
-        sha = _git("rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}").strip()
+        return _git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").strip()
     except subprocess.CalledProcessError as err:
-        raise RefusedError(f"unknown commit {commit}") from err
+        raise RefusedError(f"unknown {label} {ref}") from err
+
+
+def _check_commit(sha: str) -> tuple[str, date, dict[str, date]]:
+    """Checks every tag needs at its commit; returns version, heading, tag dates."""
     try:
         _git("merge-base", "--is-ancestor", sha, "origin/main")
     except subprocess.CalledProcessError as err:
@@ -151,8 +150,18 @@ def _decide(kind: str, commit: str) -> str:
     ).splitlines():
         name, _, day = line.partition(" ")
         tag_dates[name] = date.fromisoformat(day)
-    tags = list(tag_dates)
+    return version, heading, tag_dates
 
+
+def _decide(kind: str, commit: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        raise RefusedError(
+            f"COMMIT must be a hex SHA (7-40 chars), not {commit!r}: "
+            "name the verified merge commit."
+        )
+    sha = _resolve(commit, "commit")
+    version, heading, tag_dates = _check_commit(sha)
+    tags = list(tag_dates)
     if kind == "beta":
         if problem := beta_problem(version, tags):
             raise RefusedError(problem)
@@ -166,15 +175,43 @@ def _decide(kind: str, commit: str) -> str:
     return f"{tag} {sha}"
 
 
+def _verify_tag(name: str) -> None:
+    """Check an existing tag, however it was made (used by the pre-push hook).
+
+    Same checks as creating it, minus "the tag must not exist yet".
+    """
+    m = re.fullmatch(r"v(\d+\.\d+\.\d+)(-(?:beta|rc)\.\d+)?", name)
+    if not m:
+        raise RefusedError(f"{name} is not a release tag name (vX.Y.Z[-beta.N])")
+    sha = _resolve(name, "tag")
+    version, heading, tag_dates = _check_commit(sha)
+    if version != m.group(1):
+        raise RefusedError(
+            f"{name} points at {sha[:7]}, whose manifest version is {version}"
+        )
+    if m.group(2):
+        problem = beta_problem(version, list(tag_dates))
+    else:
+        problem = stable_problem(version, heading, tag_dates)
+    if problem:
+        raise RefusedError(problem)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Decide which release tag to create on a commit."
     )
-    parser.add_argument("--kind", choices=["beta", "stable"], required=True)
-    parser.add_argument("--commit", required=True)
+    parser.add_argument("--kind", choices=["beta", "stable"])
+    parser.add_argument("--commit")
+    parser.add_argument("--verify-tag", metavar="NAME")
     args = parser.parse_args(argv)
+    if not args.verify_tag and not (args.kind and args.commit):
+        parser.error("give --kind and --commit, or --verify-tag")
     try:
-        print(_decide(args.kind, args.commit))
+        if args.verify_tag:
+            _verify_tag(args.verify_tag)
+        else:
+            print(_decide(args.kind, args.commit))
     except RefusedError as err:
         print(f"❌ {err}", file=sys.stderr)
         return 1

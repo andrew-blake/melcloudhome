@@ -8,6 +8,8 @@ help:  ## Show this help message
 install:  ## Install development dependencies
 	pip install pre-commit ruff mypy
 	pre-commit install
+	git config hook.release-tag-guard.event pre-push
+	git config hook.release-tag-guard.command scripts/pre-push-check-release-tag.sh
 
 lint:  ## Run ruff linter
 	uv run ruff check custom_components/
