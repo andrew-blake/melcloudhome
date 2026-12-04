@@ -2,7 +2,7 @@
 
 This document describes the release process for MELCloud Home integration, including standard releases, beta releases, and post-release announcements.
 
-**Last Updated:** 2026-04-19
+**Last Updated:** 2026-12-04
 
 ---
 
@@ -54,12 +54,32 @@ git push -u origin chore/release-v1.3.4
 gh pr create --title "Release v1.3.4" --body-file /tmp/release-pr.md  # see "Release PR body" below
 gh pr merge <pr-number> --squash  # or merge via GitHub UI
 
-# 8. Create and push release tag (on main after PR merged)
-git checkout main
-git pull
-make release         # Creates tag and validates CHANGELOG
-git push --tags      # Triggers automated GitHub release workflow
+# 8. Tag the release PR's merge commit (see "Tagging a release")
+gh pr view <pr-number> --json state,mergeCommit    # state MERGED; mergeCommit.oid is the SHA
+make release KIND=stable COMMIT=<merge commit sha>  # checks, then creates v1.3.4; never pushes
+git push origin v1.3.4   # separate step: triggers the release workflow
 ```
+
+### Tagging a release
+
+Every release tag, beta or stable, comes from one command:
+
+```bash
+make release KIND=beta|stable COMMIT=<merge commit sha>
+```
+
+`COMMIT` is the hex SHA of the release PR's merge commit, from `gh pr view <pr-number> --json state,mergeCommit`. Names such as `main` or `HEAD` are refused, so the tag lands on the commit you checked. The command fetches tags from `origin`, reads `manifest.json`, `CHANGELOG.md` and `README.md` at that commit (not from your working tree), and refuses when:
+
+- the commit isn't on `origin/main`, because its PR hasn't merged yet;
+- the manifest version, the `[X.Y.Z]` CHANGELOG heading and the first README "What's New" heading don't agree;
+- the tag already exists, or a beta is asked for a version that is already released;
+- a stable tag follows betas or release candidates of the same version, and the `[X.Y.Z]` CHANGELOG date isn't later than the newest of them. Graduation moves that date to the release day, so this refusal means the graduation PR hasn't merged. A graduation dated the same day as the last beta is refused too: graduate on a later day.
+
+For a beta it adds the next `-beta.N` suffix itself. It never pushes: it shows the new tag with `git show`, then prints the push command, which you run as a separate step. A pushed tag can't be deleted (the "Protect release tags" ruleset), while a local one can: `git tag -d <tag>`.
+
+A pre-push hook checks every `v*` tag you push against the same rules, however the tag was made. Tags the remote already has aren't checked again, so `git push --tags` still works. `make install` sets the hook up as a git config hook; `git hook list pre-push` shows `release-tag-guard` when it is active. On a checkout that predates the hook script (an older branch), it does nothing, so pushes from there aren't blocked. It needs a git version with config-based hooks: an older git skips it without a warning.
+
+Never create a tag or a release in GitHub's web UI. That creates the tag on GitHub, where no hook runs.
 
 ### Release PR body
 
@@ -168,12 +188,12 @@ Beta releases let users opt in to pre-release testing by picking a pre-release v
 
 **This is the part that trips people up.** Look at past releases for the pattern:
 
-| Artifact                 | Value                                                   |
-| ------------------------ | ------------------------------------------------------- |
-| `manifest.json` version  | `"2.3.1"` (base version, **no suffix**)                 |
-| `CHANGELOG.md` heading   | `## [2.3.1] - YYYY-MM-DD` (base version, **no suffix**) |
-| `README.md` "What's New" | `## What's New in v2.3.1` (base version)                |
-| Git tag                  | `v2.3.1-beta.1` (**beta suffix lives only on the tag**) |
+| Artifact                 | Value                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `manifest.json` version  | `"2.3.1"` (base version, **no suffix**)                                                   |
+| `CHANGELOG.md` heading   | `## [2.3.1] - YYYY-MM-DD` (base version, **no suffix**)                                   |
+| `README.md` "What's New" | `## What's New in v2.3.1` (base version)                                                  |
+| Git tag                  | `v2.3.1-beta.1` (**beta suffix lives only on the tag**; `make release KIND=beta` adds it) |
 
 The release workflow strips the suffix from the tag (`sed 's/-.*//'`) to get `BASE_VERSION=2.3.1`, then validates manifest/README/CHANGELOG against that base. If you put `-beta.1` in the CHANGELOG heading, the workflow grep for `[2.3.1]` will fail.
 
@@ -201,10 +221,10 @@ git push -u origin chore/release-v2.3.1-beta.1
 gh pr create --title "Release v2.3.1-beta.1" --body-file /tmp/release-pr.md  # see "Release PR body"
 gh pr merge --squash
 
-# 6. Tag and push (the ONLY place beta suffix appears)
-git checkout main && git pull
-git tag -a v2.3.1-beta.1 -m "Release v2.3.1-beta.1"
-git push --tags
+# 6. Tag the merge commit (see "Tagging a release"); the -beta.N suffix appears only here
+gh pr view <pr-number> --json state,mergeCommit
+make release KIND=beta COMMIT=<merge commit sha>   # creates v2.3.1-beta.1
+git push origin v2.3.1-beta.1
 # GitHub Actions: detects "-beta." in tag → marks as pre-release
 ```
 
@@ -217,9 +237,10 @@ During beta testing, additional fixes land on `main` via normal PRs. When you're
 # Just add any new fixes as bullets under the existing [2.3.1] CHANGELOG entry
 # (do this in the fix PRs or a dedicated CHANGELOG update PR).
 
-git checkout main && git pull
-git tag -a v2.3.1-beta.2 -m "Release v2.3.1-beta.2"
-git push --tags
+git fetch origin
+git log --oneline -1 origin/main                # the commit to ship
+make release KIND=beta COMMIT=<sha>              # numbers it: creates v2.3.1-beta.2
+git push origin v2.3.1-beta.2
 ```
 
 ### Graduating Beta to Stable
@@ -232,7 +253,8 @@ git checkout main && git pull
 git checkout -b chore/release-v2.3.1
 
 # 2. Update CHANGELOG.md
-#    - Change the date from the beta-cut date to today's date
+#    - Change the date from the beta-cut date to today's date; it must be
+#      later than the last beta tag's date, or make release refuses the tag
 #    - Review every line: rewrite any internal-speak in user-facing terms
 #    - Remove entries for bugs that were introduced AND fixed within the beta
 #      (stable users never experienced them)
@@ -249,10 +271,10 @@ git push -u origin chore/release-v2.3.1
 gh pr create --title "Release v2.3.1" --body-file /tmp/release-pr.md  # see "Release PR body"
 gh pr merge --squash
 
-# 5. Tag stable
-git checkout main && git pull
-make release          # Creates v2.3.1 tag
-git push --tags       # GitHub Actions publishes stable release
+# 5. Tag stable on the graduation PR's merge commit (see "Tagging a release")
+gh pr view <pr-number> --json state,mergeCommit
+make release KIND=stable COMMIT=<merge commit sha>   # creates v2.3.1
+git push origin v2.3.1   # GitHub Actions publishes stable release
 ```
 
 ---
@@ -361,18 +383,18 @@ make version-major   # Breaking changes (1.4.0 → 2.0.0)
 **Create stable release:**
 
 ```bash
-make release         # Creates tag, validates CHANGELOG
-git push --tags      # Triggers GitHub Actions
+make release KIND=stable COMMIT=<merge commit sha>   # checks, then creates vX.Y.Z
+git push origin vX.Y.Z                               # triggers GitHub Actions
 ```
 
 **Create beta release:**
 
 - Manifest/CHANGELOG/README use the **base version only** (e.g. `2.3.1`)
-- Tag carries the beta suffix: `git tag -a v2.3.1-beta.1 -m ...`
+- Tag carries the beta suffix: `make release KIND=beta COMMIT=<merge commit sha>` adds it
 - GitHub Actions auto-detects `-beta.` in the tag and marks it as pre-release
 
 **Graduate beta to stable:**
 
 - No manifest/README version change needed (base version was already correct)
 - Update CHANGELOG date, tighten wording, drop beta-only regressions
-- Tag `v2.3.1` (no suffix) and push
+- Tag `v2.3.1` (no suffix) with `make release KIND=stable COMMIT=<merge commit sha>`, then push it
