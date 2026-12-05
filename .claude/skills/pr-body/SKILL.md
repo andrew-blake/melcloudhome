@@ -97,12 +97,15 @@ Rules, all drawn from this repo's merged titles:
 Then, in order:
 
 1. `## Summary`: **required.** Opens with a **TL;DR:** block of at most 100
-   words: one to four sentences, or a lead sentence plus short bullets when
-   several problems share one cause. In plain words, with no internal
-   identifiers (no field, function or class names, no ADR numbers), it states
-   the items below. A command or file the reader runs or edits is a plain word
-   for that reader, so name it: in a maintainer-tooling PR, the `make` target
-   is the change.
+   words, in one of two shapes. Either one to four sentences in a paragraph;
+   or, when several problems share one cause or the fix has several parts,
+   one lead sentence, up to four bullets of one or two sentences each, and
+   at most one closing sentence (often what doesn't change). Every sentence
+   counts against the 100 words. In plain words, with no internal identifiers
+   (no field, function or class names, no ADR numbers), it states the items
+   below. A command or file the reader runs or edits is a plain word for that
+   reader, so name it: in a maintainer-tooling PR, the `make` target is the
+   change.
 
    - what changed to cause the problem. This is often outside the
      integration's control, such as a Home Assistant release or a cloud API
