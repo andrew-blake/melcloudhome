@@ -99,7 +99,10 @@ Then, in order:
 1. `## Summary`: **required.** Opens with a **TL;DR:** block of at most 100
    words: one to four sentences, or a lead sentence plus short bullets when
    several problems share one cause. In plain words, with no internal
-   identifiers (no field, function or class names, no ADR numbers), it states:
+   identifiers (no field, function or class names, no ADR numbers), it states
+   the items below. A command or file the reader runs or edits is a plain word
+   for that reader, so name it: in a maintainer-tooling PR, the `make` target
+   is the change.
 
    - what changed to cause the problem. This is often outside the
      integration's control, such as a Home Assistant release or a cloud API
@@ -107,6 +110,8 @@ Then, in order:
    - which assumption of ours that change broke
    - the symptom users or reviewers see
    - the fix this PR makes
+   - any step a reader must take before the fix works, such as a command to
+     run after merging
    - what doesn't change
 
    When several problems share a cause, each bullet carries one problem and
