@@ -115,13 +115,40 @@ def negative_openers(prose: str) -> list[str]:
     return found
 
 
+TLDR_WORD_LIMIT = 100
+
+
+# ponytail: a closing sentence after the bullets isn't counted, because it
+# can't be told apart from the detail paragraph that follows.
+def tldr_words(text: str) -> int | None:
+    """Words in a PR body's TL;DR: its paragraph plus a bullet list right after."""
+    unquoted = re.sub(r"^[ \t]*>[ \t]?", "", text, flags=re.M)
+    paras = [p.strip() for p in re.split(r"\n[ \t]*\n", unquoted)]
+    for i, para in enumerate(paras):
+        if para.startswith("**TL;DR:**"):
+            block = [para.removeprefix("**TL;DR:**")]
+            for following in paras[i + 1 :]:
+                if not following.startswith(("- ", "* ")):
+                    break
+                block.append(re.sub(r"^[-*] ", "", following, flags=re.M))
+            return len(" ".join(block).split())
+    return None
+
+
 def check(text: str, *, committed: bool) -> list[str]:
+    findings = []
+    words = tldr_words(re.sub(r"```.*?```", "", text, flags=re.S))
+    if words is not None and words > TLDR_WORD_LIMIT:
+        findings.append(
+            f"TL;DR: {words} words (at most {TLDR_WORD_LIMIT}: the paragraph "
+            "and its bullets)"
+        )
+
     prose = re.sub(r"```.*?```", "", text, flags=re.S)
     # A placeholder, not a deletion: identifiers are words, and removing them
     # makes a full sentence look like a fragment to the short-opener check.
     prose = re.sub(r"`[^`\n]+`", "CODE", prose)
 
-    findings = []
     for label, pattern, note in PATTERNS:
         if label in ("gitignored reference", "first person singular") and not committed:
             continue
