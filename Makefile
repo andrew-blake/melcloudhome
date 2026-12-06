@@ -8,6 +8,9 @@ help:  ## Show this help message
 install:  ## Install development dependencies
 	pip install pre-commit ruff mypy
 	pre-commit install
+	git config hook.release-tag-guard.event pre-push
+	@# ponytail: skips on checkouts that predate the script, so their pushes aren't blocked
+	git config hook.release-tag-guard.command '[ ! -e scripts/pre-push-check-release-tag.sh ] || bash scripts/pre-push-check-release-tag.sh'
 
 lint:  ## Run ruff linter
 	uv run ruff check custom_components/
@@ -271,18 +274,16 @@ version-major:  ## Bump major version (X.0.0)
 		echo "📝 Edit CHANGELOG.md to add release notes (delete unused sections)"; \
 		echo "💾 Then run: git add . && git commit -m 'chore: Bump version to $$NEW'";
 
-release:  ## Create and push release tag (run after committing version bump)
-	@VERSION=$$(jq -r '.version' custom_components/melcloudhome/manifest.json); \
-		echo "Creating release tag v$$VERSION"; \
-		if git tag | grep -q "^v$$VERSION$$"; then \
-			echo "❌ Tag v$$VERSION already exists"; \
+release:  ## Create a release tag locally: make release KIND=beta|stable COMMIT=<sha> (never pushes)
+	@set -e; \
+		if [ -z "$(KIND)" ] || [ -z "$(COMMIT)" ]; then \
+			echo "Usage: make release KIND=beta|stable COMMIT=<hex sha of the merged release commit>"; \
 			exit 1; \
 		fi; \
-		if ! grep -q "\[$$VERSION\]" CHANGELOG.md; then \
-			echo "❌ No CHANGELOG entry found for version $$VERSION"; \
-			exit 1; \
-		fi; \
-		git tag -a "v$$VERSION" -m "Release v$$VERSION"; \
-		echo "✅ Tag v$$VERSION created"; \
-		echo "🚀 Push with: git push && git push --tags"; \
-		echo "   This will trigger the release workflow"
+		git fetch --tags --quiet origin; \
+		OUT=$$(uv run --no-sync python tools/release_guard.py --kind "$(KIND)" --commit "$(COMMIT)"); \
+		TAG=$${OUT%% *}; SHA=$${OUT#* }; \
+		git tag -a "$$TAG" -m "Release $$TAG" "$$SHA"; \
+		git show --no-patch "$$TAG"; \
+		echo ""; \
+		echo "Push with: git push origin $$TAG"
