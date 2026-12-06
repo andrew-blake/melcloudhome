@@ -77,7 +77,7 @@ make release KIND=beta|stable COMMIT=<merge commit sha>
 
 For a beta it adds the next `-beta.N` suffix itself. It never pushes: it shows the new tag with `git show`, then prints the push command, which you run as a separate step. A pushed tag can't be deleted (the "Protect release tags" ruleset), while a local one can: `git tag -d <tag>`.
 
-A pre-push hook checks every `v*` tag you push against the same rules, however the tag was made. Tags the remote already has aren't checked again, so `git push --tags` still works. `make install` sets the hook up as a git config hook; `git hook list pre-push` shows `release-tag-guard` when it is active. On a checkout that predates the hook script (an older branch), it does nothing, so pushes from there aren't blocked. It needs a git version with config-based hooks: an older git skips it without a warning.
+A pre-push hook checks every `v*` tag you push against the same rules, however the tag was made. Tags the remote already has aren't checked again, so `git push --tags` still works. `make install` sets the hook up as a git config hook; `git hook list pre-push` shows `release-tag-guard` when it is active. On a checkout that predates the hook script (an older branch), it does nothing, so pushes from there aren't blocked. It needs a git version with config-based hooks: an older git skips it without a warning. The hook runs `uv`: without uv on the PATH, it refuses every tag push.
 
 Never create a tag or a release in GitHub's web UI. That creates the tag on GitHub, where no hook runs.
 

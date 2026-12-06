@@ -5,9 +5,10 @@
 help:  ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-install:  ## Install development dependencies
-	pip install pre-commit ruff mypy
-	pre-commit install
+install:  ## Install development dependencies and git hooks
+	@# --inexact: keeps packages from other groups (e.g. reverse-engineering) already in the venv
+	uv sync --inexact
+	uv run --no-sync pre-commit install
 	git config hook.release-tag-guard.event pre-push
 	@# ponytail: skips on checkouts that predate the script, so their pushes aren't blocked
 	git config hook.release-tag-guard.command '[ ! -e scripts/pre-push-check-release-tag.sh ] || bash scripts/pre-push-check-release-tag.sh'

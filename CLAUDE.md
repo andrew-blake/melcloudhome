@@ -22,6 +22,7 @@ MELCloud Home integration for Home Assistant, distributed via HACS. Supports Air
 ```bash
 # Setup
 uv sync                          # Install dependencies
+make install                     # Dependencies + git hooks (incl. the release-tag guard)
 source .venv/bin/activate        # Activate environment
 
 # Local dev environment (Mock API + Home Assistant)
