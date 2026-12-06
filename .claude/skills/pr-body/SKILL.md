@@ -97,9 +97,14 @@ Rules, all drawn from this repo's merged titles:
 Then, in order:
 
 1. `## Summary`: **required.** Opens with a **TL;DR:** block of at most 100
-   words: one to four sentences, or a lead sentence plus short bullets when
-   several problems share one cause. In plain words, with no internal
-   identifiers (no field, function or class names, no ADR numbers), it states:
+   words, the paragraph and its bullets together; `prose_check.py` flags a
+   longer one. Its shape is a guide: a short paragraph, or a lead sentence
+   plus a few short bullets when several problems share one cause or the fix
+   has several parts. Give each fact its own sentence, however many that
+   makes. In plain words, with no internal identifiers (no field, function or
+   class names, no ADR numbers), it states the items below. A command or file
+   the reader runs or edits is a plain word for that reader, so name it: in a
+   maintainer-tooling PR, the `make` target is the change.
 
    - what changed to cause the problem. This is often outside the
      integration's control, such as a Home Assistant release or a cloud API
@@ -107,6 +112,8 @@ Then, in order:
    - which assumption of ours that change broke
    - the symptom users or reviewers see
    - the fix this PR makes
+   - any step a reader must take before the fix works, such as a command to
+     run after merging
    - what doesn't change
 
    When several problems share a cause, each bullet carries one problem and

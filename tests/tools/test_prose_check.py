@@ -43,3 +43,27 @@ def test_flags_contrast_markers() -> None:
         "It logs a warning instead of an error.\n",
     ):
         assert any("contrast" in f for f in check(text, committed=True)), text
+
+
+def _words(n: int) -> str:
+    return " ".join(["word"] * n)
+
+
+def test_flags_a_tldr_over_100_words() -> None:
+    text = f"## Summary\n\n**TL;DR:** {_words(101)}.\n\nDetail follows.\n"
+    assert any("TL;DR" in f and "101 words" in f for f in check(text, committed=True))
+
+
+def test_counts_tldr_bullets_against_the_limit() -> None:
+    text = f"**TL;DR:** {_words(60)}.\n\n- {_words(30)}.\n- {_words(20)}.\n\nDetail.\n"
+    assert any("110 words" in f for f in check(text, committed=True))
+
+
+def test_a_tldr_of_100_words_passes() -> None:
+    text = f"**TL;DR:** {_words(70)}.\n\n- {_words(30)}.\n\n{_words(200)}.\n"
+    assert not any("TL;DR" in f for f in check(text, committed=True))
+
+
+def test_counts_a_quoted_tldr() -> None:
+    text = f"> **TL;DR:** {_words(90)}.\n>\n> - {_words(20)}.\n"
+    assert any("110 words" in f for f in check(text, committed=True))

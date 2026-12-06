@@ -32,7 +32,9 @@ stated without its story, it belongs in the ADR.
 
 The problem statement is a claim the writer will repeat as given, so check it
 before dispatching. It states the problem as it stands, with no history of how
-it was found or what an earlier draft did. A statement that something is
+it was found or what an earlier draft did. An earlier event whose result is
+still there is part of the problem as it stands: state the result, such as a
+release tag sitting on the wrong commit. A statement that something is
 missing ("not written down", "nothing records it") is easy to state and hard to
 prove: find where the thing lives now and say where it is missing from.
 
