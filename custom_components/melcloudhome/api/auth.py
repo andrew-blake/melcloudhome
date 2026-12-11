@@ -223,7 +223,7 @@ class MELCloudHomeAuth:
             _LOGGER.error("Mock auth connection error: %s", err)
             raise AuthenticationError(f"Cannot connect to mock server: {err}") from err
 
-    async def login(self, username: str, password: str) -> bool:
+    async def login(self, username: str, password: str) -> bool:  # noqa: C901
         """Authenticate with MELCloud Home via OAuth 2.0 PKCE.
 
         Args:

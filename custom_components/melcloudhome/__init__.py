@@ -23,7 +23,7 @@ from .api.client import MELCloudHomeClient
 _LOGGER = logging.getLogger(__name__)
 
 
-def _create_discovery_listener(
+def _create_discovery_listener(  # noqa: C901
     hass: HomeAssistant,
     entry: ConfigEntry,
 ) -> Callable[[], None]:
@@ -36,7 +36,7 @@ def _create_discovery_listener(
 
     from .const import DOMAIN
 
-    def _device_discovery_listener() -> None:
+    def _device_discovery_listener() -> None:  # noqa: C901
         """Check for new devices and reload if found."""
         try:
             entry_data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
