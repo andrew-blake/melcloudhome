@@ -38,6 +38,7 @@ uv run pytest tests/api/test_atw_models.py -v
 ### Control tests (careful — modifies real hardware)
 
 These send PUT commands to real devices. Always:
+
 1. Dump state before
 2. Record cassettes
 3. Dump state after and diff
@@ -95,6 +96,7 @@ grep -l "/context\|/monitor/" tests/api/cassettes/*.yaml | head -5
 ### Authentication flow in cassettes
 
 Every VCR cassette starts with the full OAuth PKCE auth chain (~6-8 HTTP interactions):
+
 1. POST `auth.melcloudhome.com/connect/par` (Pushed Authorization Request)
 2. GET `auth.melcloudhome.com/connect/authorize` → redirects to Cognito
 3. GET/POST Cognito login page (credential submission)
@@ -109,6 +111,7 @@ The OAuth PKCE flow generates random values (`state`, `code_challenge`, `code_ve
 ### Redaction
 
 Configured in `tests/conftest.py`:
+
 - **Headers:** `authorization`, `cookie`, `set-cookie`
 - **POST params:** `username`, `password`, `_csrf`, `code_verifier`, `code`, `refresh_token`
 - **Response bodies:** `access_token`, `refresh_token`, `id_token`, email addresses, names, building names, device names
