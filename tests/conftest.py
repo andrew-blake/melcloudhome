@@ -54,7 +54,6 @@ class NoOpRequestPacer:
 
     def __init__(self, min_interval: float = 0.0):
         """Initialize no-op pacer (ignores min_interval)."""
-        pass
 
     async def __aenter__(self):
         """No-op enter (no waiting)."""
@@ -299,8 +298,12 @@ def vcr_config() -> dict[str, Any]:
             ("code", "***REDACTED***"),
             ("refresh_token", "***REDACTED***"),
         ],
-        # Record once, then replay
-        "record_mode": "once",
+        # No "record_mode" key: pytest-recording lets this config override its
+        # --record-mode option, so leaving it out keeps the plugin's default,
+        # "none" (replay only). Recording needs --record-mode=once (missing
+        # cassettes) or --record-mode=rewrite (replace one); see
+        # tests/api/VCR_RECORDING.md. Control tests write to real devices, so
+        # nothing records unless asked to.
         # Before saving, scrub sensitive data from requests and responses
         "before_record_request": scrub_sensitive_request,
         "before_record_response": scrub_sensitive_data,
@@ -321,14 +324,8 @@ async def authenticated_client(request_pacer) -> AsyncIterator[MELCloudHomeClien
     username = os.getenv("MELCLOUD_USER", "***PLACEHOLDER***")
     password = os.getenv("MELCLOUD_PASSWORD", "***PLACEHOLDER***")
 
-    # Note: VCR will replay even without real credentials after first recording
-    if (
-        username == "***PLACEHOLDER***" or password == "***PLACEHOLDER***"
-    ) and not os.path.exists("tests/api/cassettes"):
-        pytest.skip(
-            "MELCLOUD_USER and MELCLOUD_PASSWORD required for initial cassette recording"
-        )
-
+    # VCR replays committed cassettes, so placeholder credentials are enough
+    # unless a test's cassette has to be recorded.
     client = MELCloudHomeClient(request_pacer=request_pacer)
     await client.login(username, password)
 

@@ -202,9 +202,8 @@ async def test_mock_server(port: int = 8888) -> bool:
                 print("   ✅ 3-way valve status field present")
                 print("\n🎯 Phase 1 API models are CONSISTENT with mock server!")
                 return True
-            else:
-                print("⚠️  SOME VALIDATIONS FAILED")
-                return False
+            print("⚠️  SOME VALIDATIONS FAILED")
+            return False
 
     except aiohttp.ClientConnectorError as e:
         print(f"\n❌ Cannot connect to mock server at {base_url}")

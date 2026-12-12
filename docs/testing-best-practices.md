@@ -93,19 +93,20 @@ VCR tests record HTTP interactions with the real MELCloud API, then replay them 
    MELCLOUD_PASSWORD=your_password
    ```
 
-2. **Recording cassettes** - First run records, subsequent runs replay:
+2. **Recording cassettes** - Tests replay by default; recording needs `--record-mode`:
 
    ```bash
    # Source credentials (pytest doesn't auto-load .env)
    set -a && source .env && set +a
 
-   # Run test - will record cassette if missing
-   pytest tests/api/test_outdoor_temperature_vcr.py -v
+   # Record cassettes that are missing
+   pytest tests/api/test_outdoor_temperature_vcr.py --record-mode=once -v
 
-   # Re-record existing cassette
-   rm tests/api/cassettes/test_get_outdoor_temperature.yaml
-   pytest tests/api/test_outdoor_temperature_vcr.py -v
+   # Re-record existing cassettes
+   pytest tests/api/test_outdoor_temperature_vcr.py --record-mode=rewrite -v
    ```
+
+   Without `--record-mode`, VCR only replays, credentials or not: a test whose cassette is missing fails with an error naming the cassette, and no request reaches the real API. See `tests/api/VCR_RECORDING.md`.
 
 3. **Cassette storage** - `tests/api/cassettes/<test_name>.yaml`
 
@@ -504,8 +505,9 @@ make test
 ### Update VCR Cassettes
 
 ```bash
-# Re-record all cassettes (requires real API credentials in .env)
-pytest tests/api/ --vcr-record=all
+# Re-record cassettes (requires real API credentials in .env). Control tests
+# write to real devices: follow tests/api/VCR_RECORDING.md, one file at a time.
+pytest tests/api/test_file.py --record-mode=rewrite -v
 ```
 
 ### Snapshot Testing

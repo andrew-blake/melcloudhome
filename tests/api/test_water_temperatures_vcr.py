@@ -6,9 +6,7 @@ and the assertions hold either way (docs/api/atw-api-reference.md).
 
 Recording VCR cassettes:
 1. Set credentials: export MELCLOUD_USER=email MELCLOUD_PASSWORD=password
-2. Delete existing cassette: rm tests/api/cassettes/test_get_atw_water_temperatures.yaml
-3. Run test: pytest tests/api/test_water_temperatures_vcr.py -v
-4. Cassette will be recorded automatically
+2. Run test: pytest tests/api/test_water_temperatures_vcr.py --record-mode=rewrite -v
 
 Re-recording needs the frozen clock moved to a recent time: VCR matches on the
 query string, and the request window comes from the clock.

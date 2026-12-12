@@ -4,7 +4,7 @@
 import asyncio
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 # Add custom component to path
 sys.path.insert(0, "custom_components/melcloudhome")
@@ -61,7 +61,7 @@ async def test_energy_endpoint():
         print(f"   Unit ID: {unit.id}")
 
         # Request last 24 hours of data
-        to_time = datetime.utcnow()
+        to_time = datetime.now(UTC)
         from_time = to_time - timedelta(hours=24)
 
         print(

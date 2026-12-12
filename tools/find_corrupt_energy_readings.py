@@ -282,7 +282,7 @@ async def run(args: argparse.Namespace) -> int:
             if args.csv:
                 csv_path = Path(args.csv)
                 csv_path.parent.mkdir(parents=True, exist_ok=True)
-                with open(csv_path, "w", newline="") as f:
+                with open(csv_path, "w", newline="") as f:  # noqa: ASYNC230  # one-shot CLI, no event loop to protect
                     writer = csv_module.writer(f)
                     writer.writerow(
                         [

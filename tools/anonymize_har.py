@@ -307,14 +307,13 @@ class HARAnonymizer:
 
             return result
 
-        elif isinstance(obj, list):
+        if isinstance(obj, list):
             return [self.anonymize_object(item, f"{path}[]") for item in obj]
 
-        elif isinstance(obj, str):
+        if isinstance(obj, str):
             return self.anonymize_string(obj, path)
 
-        else:
-            return obj
+        return obj
 
     def anonymize_har(self, har_data: dict[str, Any]) -> dict[str, Any]:
         """Anonymize entire HAR file."""

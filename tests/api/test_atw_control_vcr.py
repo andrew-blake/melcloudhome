@@ -4,9 +4,9 @@ These tests record actual API interactions with a real ATW device.
 Separate from test_atw_control.py which contains validation + mock server tests.
 
 These tests use VCR to record/replay HTTP interactions:
-- First run: Records real API calls to cassettes
-- Subsequent runs: Replays from cassettes (fast, no API calls)
-- To re-record: Delete specific cassette files in tests/api/cassettes/
+- Default: replays from cassettes (fast, no API calls)
+- To record or re-record: --record-mode=once or --record-mode=rewrite
+  (see tests/api/VCR_RECORDING.md)
 
 IMPORTANT: These tests make write operations to a real ATW heat pump.
 - Always reads current state before modifying
