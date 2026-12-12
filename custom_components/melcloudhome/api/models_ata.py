@@ -252,7 +252,7 @@ class AirToAirUnit:
 
         # Parse error code - convert empty string to None
         error_code_value = settings.get("ErrorCode", "")
-        error_code = error_code_value if error_code_value else None
+        error_code = error_code_value or None
 
         name = strip_line_breaks(data.get("givenDisplayName") or "Unknown")
 

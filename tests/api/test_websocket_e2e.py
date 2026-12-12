@@ -42,14 +42,12 @@ async def _ws_client_count() -> int:
         return int((await resp.json())["clients"])
 
 
-async def _wait_for_new_ws_client(baseline: int, timeout: float = 10.0) -> None:
+async def _wait_for_new_ws_client(baseline: int) -> None:
     """Block until the mock reports more sockets than `baseline`."""
-
-    async def poll() -> None:
-        while await _ws_client_count() <= baseline:
+    async with asyncio.timeout(10.0):
+        # The count lives in the mock server's process, so there is no Event to await.
+        while await _ws_client_count() <= baseline:  # noqa: ASYNC110
             await asyncio.sleep(0.1)
-
-    await asyncio.wait_for(poll(), timeout=timeout)
 
 
 class TestWebSocketE2E:

@@ -98,7 +98,9 @@ def compare_devices(before: dict, after: dict) -> None:
 
     # Filter MELCloud devices
     def is_melcloud(device):
-        return any("melcloudhome" in str(id) for id in device.get("identifiers", []))
+        return any(
+            "melcloudhome" in str(ident) for ident in device.get("identifiers", [])
+        )
 
     melcloud_before = {k: v for k, v in before_devices.items() if is_melcloud(v)}
     melcloud_after = {k: v for k, v in after_devices.items() if is_melcloud(v)}

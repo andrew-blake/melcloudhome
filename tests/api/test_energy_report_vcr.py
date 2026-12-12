@@ -12,7 +12,7 @@ import pytest
 
 from custom_components.melcloudhome.api.client import MELCloudHomeClient
 
-RECORD_DAY = datetime(2026, 9, 24)  # a local day with ATW energy at recording time
+RECORD_DAY = datetime(2026, 9, 24)  # noqa: DTZ001  # wall-clock day; tz attached in the test
 
 
 @pytest.mark.vcr()

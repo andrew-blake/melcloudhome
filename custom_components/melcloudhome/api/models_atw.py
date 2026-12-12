@@ -272,7 +272,7 @@ class AirToWaterUnit:
 
         # Parse error code - convert empty string to None
         error_code_value = settings.get("ErrorCode", "")
-        error_code = error_code_value if error_code_value else None
+        error_code = error_code_value or None
 
         # Extract key values for logging
         operation_status = settings.get("OperationMode", ATW_STATUS_STOP)

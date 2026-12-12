@@ -54,7 +54,6 @@ class NoOpRequestPacer:
 
     def __init__(self, min_interval: float = 0.0):
         """Initialize no-op pacer (ignores min_interval)."""
-        pass
 
     async def __aenter__(self):
         """No-op enter (no waiting)."""
@@ -217,9 +216,7 @@ def scrub_body_string(body_string: str | bytes) -> str | bytes:
 
     # Scrub real unit/building/user/system/schedule/scene IDs. Body content
     # isn't part of VCR's request matching, so this is safe unconditionally.
-    body_string = UUID_PATTERN.sub(lambda m: pseudonymize_uuid(m.group()), body_string)
-
-    return body_string
+    return UUID_PATTERN.sub(lambda m: pseudonymize_uuid(m.group()), body_string)
 
 
 def _scrub_uri_ids(uri: str) -> str:
@@ -324,7 +321,7 @@ async def authenticated_client(request_pacer) -> AsyncIterator[MELCloudHomeClien
     # Note: VCR will replay even without real credentials after first recording
     if (
         username == "***PLACEHOLDER***" or password == "***PLACEHOLDER***"
-    ) and not os.path.exists("tests/api/cassettes"):
+    ) and not os.path.exists("tests/api/cassettes"):  # noqa: ASYNC240  # one stat in a fixture
         pytest.skip(
             "MELCLOUD_USER and MELCLOUD_PASSWORD required for initial cassette recording"
         )

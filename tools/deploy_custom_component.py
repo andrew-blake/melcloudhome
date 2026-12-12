@@ -165,9 +165,8 @@ def reload_integration(component_name):
             print(f"{GREEN}✓ Integration reloaded{NC}")
             time.sleep(2)  # Brief wait for reload to complete
             return True
-        else:
-            print(f"{YELLOW}⚠ Reload failed: {response.status_code}, using restart{NC}")
-            return False
+        print(f"{YELLOW}⚠ Reload failed: {response.status_code}, using restart{NC}")
+        return False
 
     except Exception as e:
         print(f"{YELLOW}⚠ Reload error: {e}, using restart{NC}")

@@ -413,12 +413,7 @@ class MELCloudHomeCoordinator(DataUpdateCoordinator[UserContext]):
             _LOGGER.info("Initial %s fetch completed", tracker_name)
             update_method(units_dict)
         except Exception as err:
-            _LOGGER.error(
-                "Error during initial %s fetch: %s",
-                tracker_name,
-                err,
-                exc_info=True,
-            )
+            _LOGGER.exception("Error during initial %s fetch: %s", tracker_name, err)
 
     async def async_setup(self) -> None:
         """Set up the coordinator with energy polling."""

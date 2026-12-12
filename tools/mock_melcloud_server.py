@@ -637,16 +637,15 @@ class MockMELCloudServer:
                     },
                     status=401,
                 )
-            else:
-                logger.info("🔐 Login: %s (mock - success)", safe_email)
-                return web.json_response(
-                    {
-                        "access_token": "mock-access-token-abc123",
-                        "refresh_token": "mock-refresh-token-xyz789",
-                        "expires_in": 3600,
-                        "token_type": "Bearer",
-                    }
-                )
+            logger.info("🔐 Login: %s (mock - success)", safe_email)
+            return web.json_response(
+                {
+                    "access_token": "mock-access-token-abc123",
+                    "refresh_token": "mock-refresh-token-xyz789",
+                    "expires_in": 3600,
+                    "token_type": "Bearer",
+                }
+            )
 
         return web.json_response(
             {
@@ -1574,7 +1573,7 @@ class MockMELCloudServer:
             # Return empty schedule array
             return web.json_response([])
 
-        elif method == "POST":
+        if method == "POST":
             try:
                 body = await request.json()
             except json.JSONDecodeError:

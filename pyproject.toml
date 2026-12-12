@@ -40,6 +40,14 @@ select = [
     "RUF",    # ruff-specific rules
     "S",      # flake8-bandit (security)
     "C90",    # mccabe complexity (threshold in [tool.ruff.lint.mccabe])
+    "ASYNC",  # blocking calls in async code
+    "DTZ",    # naive datetimes
+    "G",      # logging format
+    "LOG",    # logging misuse
+    "PIE",    # redundant code
+    "RET",    # return flow
+    "FURB",   # refurb modernisations
+    "A",      # builtin shadowing
 ]
 
 # Ignore specific rules
@@ -134,7 +142,7 @@ dev = [
     "pytest-asyncio>=1.3.0",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.12.0",
-    "ruff>=0.14.5",
+    "ruff>=0.15.9",  # keep in step with the ruff-pre-commit rev
     "vcrpy>=8.2.1",
     "voluptuous>=0.15.0",
     "freezegun>=1.5.5",
