@@ -107,6 +107,8 @@ VCR tests record HTTP interactions with the real MELCloud API, then replay them 
    pytest tests/api/test_outdoor_temperature_vcr.py -v
    ```
 
+   Recording needs both variables set. Without them, as in CI, VCR only replays: a test whose cassette is missing fails with an error naming the cassette, and no request reaches the real API.
+
 3. **Cassette storage** - `tests/api/cassettes/<test_name>.yaml`
 
 **Test Pattern (Use This):**

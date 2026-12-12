@@ -296,8 +296,12 @@ def vcr_config() -> dict[str, Any]:
             ("code", "***REDACTED***"),
             ("refresh_token", "***REDACTED***"),
         ],
-        # Record once, then replay
-        "record_mode": "once",
+        # Record a missing cassette only when real credentials are set. Without
+        # them (CI), replay only: a missing cassette fails naming it, and no
+        # placeholder login reaches the real API.
+        "record_mode": "once"
+        if os.getenv("MELCLOUD_USER") and os.getenv("MELCLOUD_PASSWORD")
+        else "none",
         # Before saving, scrub sensitive data from requests and responses
         "before_record_request": scrub_sensitive_request,
         "before_record_response": scrub_sensitive_data,
