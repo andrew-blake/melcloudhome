@@ -5,14 +5,14 @@ RECORD_DAY below, then `source .env && uv run pytest tests/api/test_energy_repor
 The query string is part of VCR matching, so the window must stay fixed.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from custom_components.melcloudhome.api.client import MELCloudHomeClient
 
-RECORD_DAY = datetime(2026, 9, 24)  # noqa: DTZ001  # wall-clock day; tz attached in the test
+RECORD_DAY = date(2026, 9, 24)  # a local day with ATW energy at recording time
 
 
 @pytest.mark.vcr()
@@ -26,8 +26,10 @@ async def test_get_energy_report_one_day(
     )
     assert unit.time_zone is not None
     tz = ZoneInfo(unit.time_zone)
-    day_from = RECORD_DAY.replace(tzinfo=tz).astimezone(UTC)
-    day_to = (RECORD_DAY + timedelta(days=1)).replace(tzinfo=tz).astimezone(UTC)
+    day_from = datetime.combine(RECORD_DAY, time(), tzinfo=tz).astimezone(UTC)
+    day_to = datetime.combine(
+        RECORD_DAY + timedelta(days=1), time(), tzinfo=tz
+    ).astimezone(UTC)
 
     result = await authenticated_client.atw.get_energy_report(
         unit.id, day_from, day_to, tz

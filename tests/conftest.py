@@ -318,14 +318,8 @@ async def authenticated_client(request_pacer) -> AsyncIterator[MELCloudHomeClien
     username = os.getenv("MELCLOUD_USER", "***PLACEHOLDER***")
     password = os.getenv("MELCLOUD_PASSWORD", "***PLACEHOLDER***")
 
-    # Note: VCR will replay even without real credentials after first recording
-    if (
-        username == "***PLACEHOLDER***" or password == "***PLACEHOLDER***"
-    ) and not os.path.exists("tests/api/cassettes"):  # noqa: ASYNC240  # one stat in a fixture
-        pytest.skip(
-            "MELCLOUD_USER and MELCLOUD_PASSWORD required for initial cassette recording"
-        )
-
+    # VCR replays committed cassettes, so placeholder credentials are enough
+    # unless a test's cassette has to be recorded.
     client = MELCloudHomeClient(request_pacer=request_pacer)
     await client.login(username, password)
 

@@ -1330,4 +1330,4 @@ def test_energy_window_normalises_to_utc() -> None:
     )
 
     with pytest.raises(ValueError, match="aware datetime"):
-        EnergyTrackerBase._energy_window(datetime(2026, 8, 25, 7, 51))  # noqa: DTZ001
+        EnergyTrackerBase._energy_window(datetime(2026, 8, 25, 7, 51))  # noqa: DTZ001  # naive on purpose
