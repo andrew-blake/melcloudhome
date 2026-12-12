@@ -1,7 +1,8 @@
 """VCR test for the ATW combined-energy report (real response shape).
 
 Recording: pick a local day inside the ~91-day history the API returns, set
-RECORD_DAY below, then `source .env && uv run pytest tests/api/test_energy_report_vcr.py -v`.
+RECORD_DAY below, then
+`source .env && uv run pytest tests/api/test_energy_report_vcr.py --record-mode=rewrite -v`.
 The query string is part of VCR matching, so the window must stay fixed.
 """
 

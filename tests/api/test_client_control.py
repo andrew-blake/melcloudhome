@@ -1,9 +1,9 @@
 """Tests for MELCloud Home API client - Control operations.
 
 These tests use VCR to record/replay HTTP interactions:
-- First run: Records real API calls to cassettes
-- Subsequent runs: Replays from cassettes (fast, no API calls)
-- To re-record: Delete tests/cassettes/ directory
+- Default: replays from cassettes (fast, no API calls)
+- To record or re-record: --record-mode=once or --record-mode=rewrite
+  (see tests/api/VCR_RECORDING.md)
 
 IMPORTANT: These tests make write operations to real devices.
 Only run against test devices where temporary state changes are acceptable.

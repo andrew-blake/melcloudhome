@@ -26,13 +26,13 @@ These only GET data — no risk to real devices:
 
 ```bash
 source .env
-uv run pytest tests/api/test_client_read.py -v
-uv run pytest tests/api/test_energy.py -v
-uv run pytest tests/api/test_energy_report_vcr.py -v
-uv run pytest tests/api/test_telemetry.py -v
-uv run pytest tests/api/test_outdoor_temperature_vcr.py -v
-uv run pytest tests/api/test_multi_building.py -v
-uv run pytest tests/api/test_atw_models.py -v
+uv run pytest tests/api/test_client_read.py --record-mode=once -v
+uv run pytest tests/api/test_energy.py --record-mode=once -v
+uv run pytest tests/api/test_energy_report_vcr.py --record-mode=once -v
+uv run pytest tests/api/test_telemetry.py --record-mode=once -v
+uv run pytest tests/api/test_outdoor_temperature_vcr.py --record-mode=once -v
+uv run pytest tests/api/test_multi_building.py --record-mode=once -v
+uv run pytest tests/api/test_atw_models.py --record-mode=once -v
 ```
 
 ### Control tests (careful — modifies real hardware)
@@ -50,8 +50,8 @@ source .env
 uv run python tools/dump_device_state.py --json > /tmp/state_before.json
 
 # 2. Record (one file at a time)
-uv run pytest tests/api/test_client_control.py -v      # ATA devices
-uv run pytest tests/api/test_atw_control_vcr.py -v      # ATW devices
+uv run pytest tests/api/test_client_control.py --record-mode=once -v   # ATA devices
+uv run pytest tests/api/test_atw_control_vcr.py --record-mode=once -v   # ATW devices
 
 # 3. Verify restoration
 uv run python tools/dump_device_state.py --json > /tmp/state_after.json
@@ -69,15 +69,13 @@ Recording ~44 cassettes means ~44 full OAuth PKCE login flows against `auth.melc
 To re-record a specific test's cassette:
 
 ```bash
-# Delete the old cassette
-rm -f tests/api/cassettes/test_name_here.yaml
-
-# Re-record
 source .env
-uv run pytest tests/api/test_file.py::test_name_here -v
+uv run pytest tests/api/test_file.py::test_name_here --record-mode=rewrite -v
 ```
 
-VCR's `record_mode: "once"` means it only records when the cassette file doesn't exist. To force re-recording, delete the cassette first.
+`rewrite` deletes the test's cassette, then records it again.
+
+Without `--record-mode`, VCR only replays (pytest-recording's default, `none`), credentials or not. A test whose cassette is missing fails with an error naming the cassette, before any request is sent. `tests/conftest.py`'s `vcr_config` sets no `record_mode`, because pytest-recording lets that config override the command-line option.
 
 ## Verifying Cassettes
 

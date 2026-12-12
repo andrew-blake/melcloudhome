@@ -298,12 +298,12 @@ def vcr_config() -> dict[str, Any]:
             ("code", "***REDACTED***"),
             ("refresh_token", "***REDACTED***"),
         ],
-        # Record a missing cassette only when real credentials are set. Without
-        # them (CI), replay only: a missing cassette fails naming it, and no
-        # placeholder login reaches the real API.
-        "record_mode": "once"
-        if os.getenv("MELCLOUD_USER") and os.getenv("MELCLOUD_PASSWORD")
-        else "none",
+        # No "record_mode" key: pytest-recording lets this config override its
+        # --record-mode option, so leaving it out keeps the plugin's default,
+        # "none" (replay only). Recording needs --record-mode=once (missing
+        # cassettes) or --record-mode=rewrite (replace one); see
+        # tests/api/VCR_RECORDING.md. Control tests write to real devices, so
+        # nothing records unless asked to.
         # Before saving, scrub sensitive data from requests and responses
         "before_record_request": scrub_sensitive_request,
         "before_record_response": scrub_sensitive_data,
