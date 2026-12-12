@@ -216,7 +216,9 @@ def scrub_body_string(body_string: str | bytes) -> str | bytes:
 
     # Scrub real unit/building/user/system/schedule/scene IDs. Body content
     # isn't part of VCR's request matching, so this is safe unconditionally.
-    return UUID_PATTERN.sub(lambda m: pseudonymize_uuid(m.group()), body_string)
+    body_string = UUID_PATTERN.sub(lambda m: pseudonymize_uuid(m.group()), body_string)
+
+    return body_string
 
 
 def _scrub_uri_ids(uri: str) -> str:
