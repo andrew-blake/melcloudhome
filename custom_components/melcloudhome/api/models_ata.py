@@ -18,6 +18,7 @@ from .parsing import (
     Reading,
     parse_bool as _parse_bool,
     parse_float as _parse_float,
+    parse_optional_bool,
     strip_line_breaks,
 )
 
@@ -201,6 +202,10 @@ class AirToAirUnit:
     frost_protection: ProtectionModeState | None = None
     overheat_protection: ProtectionModeState | None = None
     holiday_mode: ProtectionModeState | None = None
+    # Whether the cloud reports the unit as connected (top-level "isConnected"
+    # on the /context unit). None when absent, so a missing value never reads
+    # as offline.
+    is_connected: bool | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "AirToAirUnit":
@@ -286,4 +291,5 @@ class AirToAirUnit:
                 data.get("overheatProtection")
             ),
             holiday_mode=ProtectionModeState.from_dict(data.get("holidayMode")),
+            is_connected=parse_optional_bool(data.get("isConnected")),
         )
