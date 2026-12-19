@@ -33,6 +33,26 @@ def parse_bool(value: str | bool | None) -> bool:
     return str(value).lower() == "true"
 
 
+def parse_optional_bool(value: str | bool | None) -> bool | None:
+    """Parse a boolean the API may leave out.
+
+    Unlike parse_bool, a missing or unrecognised value stays None instead of
+    becoming False, so a caller can tell "the cloud reports no" apart from
+    "the cloud did not report".
+
+    Args:
+        value: bool, "True"/"False" string (any case), or None
+
+    Returns:
+        The boolean, or None when the value is missing or not a boolean
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.lower() in ("true", "false"):
+        return value.lower() == "true"
+    return None
+
+
 def parse_float(value: str | float | None) -> float | None:
     """Parse float from API string value.
 

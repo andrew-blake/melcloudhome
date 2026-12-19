@@ -54,7 +54,7 @@ ATA_BINARY_SENSOR_TYPES: tuple[ATABinarySensorEntityDescription, ...] = (
         key="connection_state",
         translation_key="connection_state",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
-        value_fn=lambda unit: True,  # Connection is determined by coordinator
+        value_fn=lambda unit: True,  # Overridden in is_on, which also checks the poll
     ),
     # Protection modes. Overheat protection and holiday mode are only created
     # once a unit has ever had the mode configured (the API leaves those
@@ -133,9 +133,15 @@ class ATABinarySensor(
     @property
     def is_on(self) -> bool:
         """Return true if the binary sensor is on."""
-        # For connection state, we check coordinator status
+        # Connection is on only when the last poll succeeded and the cloud does
+        # not report this unit as disconnected. A unit that is missing from the
+        # cloud's report, or reports no isConnected at all, is not treated as
+        # offline.
         if self.entity_description.key == "connection_state":
-            return bool(self.coordinator.last_update_success)
+            if not self.coordinator.last_update_success:
+                return False
+            device = self.coordinator.get_ata_device(self._unit_id)
+            return device is None or device.is_connected is not False
 
         # For other sensors, use the value function
         device = self.coordinator.get_ata_device(self._unit_id)

@@ -50,7 +50,9 @@ ATW_BINARY_SENSOR_TYPES: tuple[ATWBinarySensorEntityDescription, ...] = (
         key="connection_state",
         translation_key="connection_state",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
-        value_fn=lambda unit: True,  # Connection is determined by coordinator
+        # Off only when the cloud reports the unit as disconnected; a missing
+        # isConnected is not treated as offline.
+        value_fn=lambda unit: unit.is_connected is not False,
     ),
     # Forced DHW active - indicates when DHW has priority over zones
     ATWBinarySensorEntityDescription(

@@ -449,6 +449,7 @@ def create_mock_ata_unit(
     number_of_fan_speeds: int = 5,
     has_swing: bool = True,
     has_air_direction: bool = True,
+    is_connected: bool | None = None,
 ) -> "AirToAirUnit":
     """Create a mock AirToAirUnit for testing."""
     from custom_components.melcloudhome.api.models_ata import (
@@ -483,6 +484,7 @@ def create_mock_ata_unit(
         frost_protection=frost_protection,
         overheat_protection=overheat_protection,
         holiday_mode=holiday_mode,
+        is_connected=is_connected,
     )
 
 
