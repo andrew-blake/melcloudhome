@@ -44,8 +44,7 @@ time it takes to review, which usually isn't true if an AI wrote most of it and 
 checked.
 
 - Note AI/agent involvement in the PR description.
-- Cite real evidence for API/device claims (cassette, HAR, hardware tested) — same as
-  any other contribution.
+- Cite real evidence for API/device claims (cassette, HAR, hardware tested), as for any other contribution. A cassette or HAR alone isn't enough for a change that affects devices: see [Changes that affect devices](#changes-that-affect-devices).
 - Keep to one open AI-assisted PR at a time so review stays manageable.
 - `good first issue` / `help wanted` are for people learning the codebase — please
   tackle those yourself rather than via an agent.
@@ -102,6 +101,18 @@ make test              # All tests with combined coverage
 - To record new cassettes: Set `MELCLOUD_USER` and `MELCLOUD_PASSWORD` environment variables
 - **Note:** Be careful not to commit credentials in cassettes (library sanitises automatically)
 
+### Changes that affect devices
+
+A PR that changes what is sent to a unit, or how a unit's state is read, must be tested on real hardware before merge. A change that only reads still counts: an entity that changes state can trigger people's automations without anything being sent to the unit.
+
+Put this evidence in the PR:
+
+- the unit model tested on
+- what was done, and what the unit and its entities did
+- the log or diagnostics lines that show it
+
+The tester can be you or someone who owns the unit, such as the person who reported the issue. A PR that changes device behaviour can be merged once it has been tested this way. Changes to docs, translations, tests or CI don't need hardware testing.
+
 ## Code Quality Standards
 
 **Linting and formatting:**
@@ -128,9 +139,10 @@ make type-check    # Type checking
 
 1. Ensure all tests pass locally (`make all`)
 2. Update documentation if you've changed functionality
-3. Note AI/agent involvement in the PR description
-4. CHANGELOG.md updates are not required (maintainer handles releases)
-5. PRs must pass all CI checks:
+3. Include hardware evidence for any change that affects devices (see [Changes that affect devices](#changes-that-affect-devices))
+4. Note AI/agent involvement in the PR description
+5. CHANGELOG.md updates are not required (maintainer handles releases)
+6. PRs must pass all CI checks:
    - Ruff formatting and linting
    - mypy type checking
    - API tests
@@ -189,6 +201,7 @@ The MELCloud Home API was reverse engineered by capturing traffic from the offic
 4. Observe official web app behavior
 5. Document API structure and mappings
 6. Implement integration support
+7. Before merge, the person with the device tests the change on it (see [Changes that affect devices](#changes-that-affect-devices))
 
 **See:** [Workflow 1 in REVERSE_ENGINEERING.md](docs/research/REVERSE_ENGINEERING.md#workflow-1-add-support-for-user-reported-device)
 
