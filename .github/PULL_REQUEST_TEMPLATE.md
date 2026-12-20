@@ -7,4 +7,6 @@
 
 ## Testing
 
+**Tests:** `make all` passed locally. Integration tests: (paste the summary line)
+
 **Hardware:** tested on (unit model) / not needed (doesn't change what is sent to a unit or how its state is read)
