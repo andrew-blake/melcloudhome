@@ -159,8 +159,8 @@ Then, in order:
    maintainer hunts for months later when the risk lands. Merge risks that
    repeat each other or share a cause.
 5. `## AI Disclosure`: **required.** Reproduce the template's two boxes and
-   leave **both unchecked**. The second reads "I reviewed and ran the change
-   myself", a claim about the human author that nobody else can make for them.
+   leave **both unchecked**. The second says the author reviewed the change
+   and ran `make all` themselves, a claim about the human author that nobody else can make for them.
    They tick one before opening the PR.
 6. `## Testing`: **required.** What ran and what it showed, as three kinds of
    box in this order:

@@ -3,7 +3,7 @@
 ## AI Disclosure
 
 - [ ] No AI/agent tooling was used
-- [ ] AI/agent tooling assisted; I reviewed and ran the change myself before submitting
+- [ ] AI/agent tooling assisted; I reviewed the change and ran `make all`, including the Docker integration tests, myself before submitting
 
 ## Testing
 
