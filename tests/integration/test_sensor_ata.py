@@ -58,8 +58,13 @@ async def test_sensor_entity_creation(hass: HomeAssistant) -> None:
         mock_store.async_save = AsyncMock()
 
         await setup_ata_integration_custom(
-            hass, mock_context, configure_client=configure
+            hass,
+            mock_context,
+            configure_client=configure,
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
+        # The startup energy fetch is a background task.
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         temp_state = hass.states.get(
             entity_id_for(
@@ -124,8 +129,13 @@ async def test_energy_sensor_conditional_creation(hass: HomeAssistant) -> None:
         mock_store.async_save = AsyncMock()
 
         await setup_ata_integration_custom(
-            hass, mock_context, configure_client=configure
+            hass,
+            mock_context,
+            configure_client=configure,
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
+        # The startup energy fetch is a background task.
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         energy_state_1 = hass.states.get(
             entity_id_for(

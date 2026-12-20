@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from custom_components.melcloudhome.const import (
+    CONF_ENABLE_WEBSOCKET,
     DATA_LOOKBACK_HOURS_ENERGY,
     DOMAIN,
     HOUR_VALUE_RETENTION_HOURS,
@@ -96,10 +97,12 @@ async def setup_energy_entry(
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
         yield mock_store
 
 
@@ -151,10 +154,12 @@ async def test_initial_energy_fetch_with_first_init(hass: HomeAssistant) -> None
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ CORRECT: Assert through state machine
         state = hass.states.get(
@@ -226,10 +231,12 @@ async def test_energy_accumulation_cumulative_totals(hass: HomeAssistant) -> Non
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ CORRECT: Assert through state machine
         state = hass.states.get(
@@ -343,7 +350,7 @@ async def test_corrupt_reading_rejection_warns_only_once(
         # Advance past the energy update interval - the mock re-sends the
         # same corrupt hour, mirroring observed cloud behavior.
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=31))
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         assert caplog.text.count("exceeds sanity ceiling") == 1
 
@@ -383,7 +390,7 @@ async def test_all_corrupt_first_init_completes_and_does_not_loop(
 
         # Second poll re-sends the same all-corrupt window.
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=31))
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # Init must not run again, and the re-sent corrupt hours must go
         # through the warn-once rejection path, not the init path.
@@ -650,10 +657,12 @@ async def test_double_hour_prevention(hass: HomeAssistant) -> None:
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ CORRECT: Assert through state machine
         state = hass.states.get(
@@ -733,6 +742,8 @@ async def test_energy_topping_up_progressive_updates(hass: HomeAssistant) -> Non
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
 
@@ -743,7 +754,7 @@ async def test_energy_topping_up_progressive_updates(hass: HomeAssistant) -> Non
             )
         )
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ Should be 10.0 + 0.1 = 10.1 kWh
         state = hass.states.get(
@@ -764,7 +775,7 @@ async def test_energy_topping_up_progressive_updates(hass: HomeAssistant) -> Non
         await coordinator.energy_tracker.async_update_energy_data()
         coordinator.energy_tracker.update_unit_energy_data(coordinator._units)
         coordinator.async_update_listeners()
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ Should add delta: 0.3 - 0.1 = 0.2 kWh → 10.1 + 0.2 = 10.3 kWh
         state = hass.states.get(
@@ -787,7 +798,7 @@ async def test_energy_topping_up_progressive_updates(hass: HomeAssistant) -> Non
         await coordinator.energy_tracker.async_update_energy_data()
         coordinator.energy_tracker.update_unit_energy_data(coordinator._units)
         coordinator.async_update_listeners()
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ Should add: delta 09:00 (0.1) + new 10:00 (0.1) = 0.2 kWh
         # 10.3 + 0.2 = 10.5 kWh
@@ -870,10 +881,12 @@ async def test_energy_persistence_across_restarts(hass: HomeAssistant) -> None:
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ CORRECT: Assert through state machine
         state = hass.states.get(
@@ -971,10 +984,12 @@ async def test_storage_migration_from_v1_3_4_to_v2_0(hass: HomeAssistant) -> Non
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ Verify sensor exists and shows migrated value + new accumulation
         state = hass.states.get(
@@ -1082,10 +1097,12 @@ async def test_storage_no_migration_for_v2_0_format(hass: HomeAssistant) -> None
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ Verify sensor exists and shows restored value + new accumulation
         state = hass.states.get(
@@ -1161,10 +1178,12 @@ async def test_energy_update_failure_recovery(hass: HomeAssistant) -> None:
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # ✅ CORRECT: Assert through state machine
         state = hass.states.get(
@@ -1226,10 +1245,12 @@ async def test_energy_polling_cancellation_on_shutdown(hass: HomeAssistant) -> N
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # Verify sensor exists
         state = hass.states.get(
@@ -1244,7 +1265,7 @@ async def test_energy_polling_cancellation_on_shutdown(hass: HomeAssistant) -> N
 
         # ✅ CORRECT: Unload through core interface
         await hass.config_entries.async_unload(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         # Verify client.close() was called (part of shutdown)
         mock_client.close.assert_called()
@@ -1289,10 +1310,12 @@ async def test_energy_request_window_starts_on_the_hour(hass: HomeAssistant) -> 
             domain=DOMAIN,
             data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
             unique_id="test@example.com",
+            # Off, so waiting for background tasks cannot hang on the socket.
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
         entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         mock_client.get_energy_data.assert_called()
         from_time, to_time = mock_client.get_energy_data.call_args.args[1:3]
