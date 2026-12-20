@@ -78,11 +78,11 @@ make all
 
 All code changes require tests. See [docs/testing-best-practices.md](docs/testing-best-practices.md) for guidelines.
 
-**Test your changes:**
+**Test your changes:** for a code change, `make all` must pass before you open a PR. It runs formatting, lint, type checks and every test suite, including the Home Assistant integration tests in Docker.
 
 ```bash
-make test-api          # API unit tests (native, fast)
-make test              # All tests with combined coverage
+make all               # Required for code changes: everything, including the Docker integration tests
+make test-api          # API unit tests only (native, fast, while you work)
 ```
 
 **Integration tests:**

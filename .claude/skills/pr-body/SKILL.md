@@ -163,7 +163,9 @@ Then, in order:
    and ran its tests themselves, a claim about the human author that nobody else can make for them.
    They tick one before opening the PR.
 6. `## Testing`: **required.** What ran and what it showed, as three kinds of
-   box in this order:
+   box in this order, after the template's four boxes (`make all`, real
+   hardware, no hardware test needed, docs or translations only). Tick a
+   template box only when a verified fact or the diff establishes it:
    - **One box for the routine gates**: lint, type-check, pre-commit and every
      suite that passed, named together on one line with the HA version, e.g.
      `- [x] \`make pre-commit\`, \`make test-api\`, \`make test-integration\` (HA 2026.11.2) and \`make test-e2e\`: passed at the head.`
