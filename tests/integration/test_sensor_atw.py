@@ -13,6 +13,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.core import HomeAssistant
 
+from custom_components.melcloudhome.const import CONF_ENABLE_WEBSOCKET
+
 from .conftest import (
     TEST_ATW_UNIT_ID,
     TEST_SENSOR_COP,
@@ -187,8 +189,13 @@ async def test_atw_energy_sensors_created_when_capability_present(
         mock_store.async_save = AsyncMock()
 
         await setup_atw_integration_custom(
-            hass, mock_context, configure_client=configure
+            hass,
+            mock_context,
+            configure_client=configure,
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
+        # The startup energy fetch is a background task.
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         consumed = hass.states.get(entity_id_for(hass, TEST_SENSOR_ENERGY_CONSUMED))
         produced = hass.states.get(entity_id_for(hass, TEST_SENSOR_ENERGY_PRODUCED))
@@ -275,8 +282,13 @@ async def test_atw_cop_calculation_correct(hass: HomeAssistant) -> None:
         mock_store.async_save = AsyncMock()
 
         await setup_atw_integration_custom(
-            hass, mock_context, configure_client=configure
+            hass,
+            mock_context,
+            configure_client=configure,
+            options={CONF_ENABLE_WEBSOCKET: False},
         )
+        # The startup energy fetch is a background task.
+        await hass.async_block_till_done(wait_background_tasks=True)
 
         consumed = hass.states.get(entity_id_for(hass, TEST_SENSOR_ENERGY_CONSUMED))
         produced = hass.states.get(entity_id_for(hass, TEST_SENSOR_ENERGY_PRODUCED))

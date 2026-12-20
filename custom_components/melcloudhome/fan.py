@@ -14,6 +14,7 @@ from typing import Any
 from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util.percentage import (
@@ -312,8 +313,9 @@ class ATAFan(ATAEntityBase, FanEntity):  # type: ignore[misc]
         The refresh runs even when the write raises: this is a timer callback,
         so there is no service call left to report the failure to, and without a
         refresh the tile would keep showing the speed that was never written
-        until the next poll. The exception still propagates and is logged by the
-        job that runs this callback.
+        until the next poll. A failed write is logged here and not re-raised:
+        nothing awaits this callback's task, so a raised exception would only
+        surface as asyncio's "Task exception was never retrieved".
         """
         self._cancel_speed_write = None
         percentage = self._pending_percentage
@@ -322,6 +324,8 @@ class ATAFan(ATAEntityBase, FanEntity):  # type: ignore[misc]
         self._pending_percentage = None
         try:
             await self._async_apply_percentage(percentage)
+        except HomeAssistantError as err:
+            _LOGGER.warning("Fan speed write for %s failed: %s", self.entity_id, err)
         finally:
             # The pending value is gone either way, so publish again: on success
             # the write-through has already updated the copy, and on failure this

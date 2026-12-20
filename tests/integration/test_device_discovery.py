@@ -224,3 +224,43 @@ async def test_removed_device_logged_not_reloaded(
         # Verify removed device ID was cleaned up
         assert "device_2" not in hass.data[DOMAIN][entry.entry_id]["known_device_ids"]
         assert "device_1" in hass.data[DOMAIN][entry.entry_id]["known_device_ids"]
+
+
+@pytest.mark.asyncio
+async def test_force_refresh_survives_the_reload_it_triggers(
+    hass: HomeAssistant,
+) -> None:
+    """A force_refresh that finds a new unit must not trip over its own reload.
+
+    The refresh runs the discovery listener, which reloads the entry while the
+    service handler is still iterating hass.data[DOMAIN]; unloading the last
+    entry removes that dict altogether.
+    """
+    from homeassistant.config_entries import ConfigEntryState
+
+    with patch(MOCK_CLIENT_PATH) as mock_client:
+        client = mock_client.return_value
+        client.login = AsyncMock()
+        client.close = AsyncMock()
+        client.get_user_context = AsyncMock(
+            return_value=_create_mock_user_context(["device_1"])
+        )
+        type(client).is_authenticated = PropertyMock(return_value=True)
+
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "password"},
+            unique_id="test@example.com",
+        )
+        entry.add_to_hass(hass)
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        client.get_user_context.return_value = _create_mock_user_context(
+            ["device_1", "device_2"]
+        )
+        await hass.services.async_call(DOMAIN, "force_refresh", {}, blocking=True)
+        await hass.async_block_till_done()
+
+        assert entry.state is ConfigEntryState.LOADED
+        assert "device_2" in hass.data[DOMAIN][entry.entry_id]["known_device_ids"]
