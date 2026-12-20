@@ -7,6 +7,6 @@
 
 ## Testing
 
-**Tests:** `make all` passed locally. Integration tests: (paste the summary line) / not needed (docs or translations only)
+**Tests:** `make all` passed locally, including the Docker integration tests / not needed (docs or translations only)
 
 **Hardware:** tested on (unit model) / not needed (doesn't change what is sent to a unit or how its state is read)

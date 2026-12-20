@@ -137,7 +137,7 @@ make type-check    # Type checking
 
 ## Pull Request Process
 
-1. For a code change, run `make all` locally and make sure it passes. It runs the Home Assistant integration tests in Docker; paste their summary line into the PR's Testing section. Docs and translation changes don't need it
+1. For a code change, run `make all` locally and make sure it passes. It runs the Home Assistant integration tests in Docker. Docs and translation changes don't need it
 2. Update documentation if you've changed functionality
 3. Include hardware evidence for any change that affects devices (see [Changes that affect devices](#changes-that-affect-devices))
 4. Note AI/agent involvement in the PR description
