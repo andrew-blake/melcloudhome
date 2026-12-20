@@ -2,10 +2,12 @@
 # (its pytest-homeassistant-custom-component won't install on 3.14).
 # Base images are pinned by digest, one literal FROM per version so
 # Dependabot's docker updater can read them; PYTHON_VERSION picks the stage
-# and BuildKit skips the other.
+# and BuildKit skips the other. A tag upstream stops publishing never gets a
+# digest PR: the bookworm-slim tags froze at Python 3.14.2 and 3.13.11 this way, so
+# check `docker buildx imagetools inspect` on the tag if no PR arrives for weeks.
 ARG PYTHON_VERSION=3.14
-FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim@sha256:7cf77f594be8042dab6daa9fe326f90962252268b4f120a7f5dccce4d947e6c1 AS base-3.14
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca AS base-3.13
+FROM ghcr.io/astral-sh/uv:python3.14-trixie-slim@sha256:e77ac878fd4efce2e1def4c187ce5c96b81ad57ef7a744adb29e668650479e02 AS base-3.14
+FROM ghcr.io/astral-sh/uv:python3.13-trixie-slim@sha256:c6596cb2d83b5631eadfed47fc0e764ff04410627982464a773739d93a8a23a6 AS base-3.13
 FROM base-${PYTHON_VERSION}
 
 WORKDIR /app

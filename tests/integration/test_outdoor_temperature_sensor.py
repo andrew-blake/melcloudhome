@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, tzinfo
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from freezegun import freeze_time
@@ -439,6 +439,9 @@ async def test_outdoor_temp_streak_forgotten_when_unit_leaves(
     assert failure_warnings() == 1, "an absent unit must not warn"
 
     # It comes back, still failing. Without pruning it would stay suppressed.
+    # Its return also makes the discovery listener reload the entry, which would
+    # start a fresh coordinator; hold the reload so the streak is what's tested.
     mock_client.get_user_context = AsyncMock(return_value=with_unit)
-    await poll_again()
+    with patch.object(hass.config_entries, "async_reload", new=AsyncMock()):
+        await poll_again()
     assert failure_warnings() == 2, "a returning unit should warn again"

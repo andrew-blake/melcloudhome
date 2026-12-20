@@ -32,6 +32,7 @@ def _create_discovery_listener(  # noqa: C901
     NOTE: This must be a sync function - DataUpdateCoordinator calls
     listeners synchronously. Async work is scheduled via async_create_task.
     """
+    from homeassistant.components import persistent_notification
     from homeassistant.config_entries import ConfigEntryState
 
     from .const import DOMAIN
@@ -77,28 +78,26 @@ def _create_discovery_listener(  # noqa: C901
                     new_device_names,
                 )
 
-                # Show persistent notification (async call scheduled from sync listener)
-                async def _notify_and_reload() -> None:
-                    """Create notification and reload integration."""
-                    await hass.services.async_call(
-                        "persistent_notification",
-                        "create",
-                        {
-                            "message": f"New device(s) discovered: {', '.join(new_device_names)}. "
-                            "The integration will reload to add them.",
-                            "title": "MELCloud Home",
-                            "notification_id": f"melcloudhome_new_devices_{entry.entry_id}",
-                        },
-                    )
-                    # Trigger reload if entry still loaded
+                # The helper, not the persistent_notification.create action: it
+                # needs no loaded service, so it cannot raise inside the
+                # unawaited reload task below and leave an unretrieved exception.
+                persistent_notification.async_create(
+                    hass,
+                    f"New device(s) discovered: {', '.join(new_device_names)}. "
+                    "The integration will reload to add them.",
+                    title="MELCloud Home",
+                    notification_id=f"melcloudhome_new_devices_{entry.entry_id}",
+                )
+
+                async def _reload() -> None:
+                    """Reload the integration if the entry is still loaded."""
                     if entry.state == ConfigEntryState.LOADED:
                         await hass.config_entries.async_reload(entry.entry_id)
 
                 # Update known devices before reload (prevents infinite loop)
                 known_ids.update(new_device_ids)
 
-                # Schedule notification and reload
-                hass.async_create_task(_notify_and_reload())
+                hass.async_create_task(_reload())
 
             # Handle removed devices (log only, no reload)
             removed_device_ids = known_ids - current_ids
@@ -235,10 +234,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async def handle_force_refresh(_call: ServiceCall) -> None:
         """Handle force refresh service call."""
-        for entry_data in hass.data[DOMAIN].values():
+        # A snapshot: a refresh can find a new unit and reload its entry, which
+        # changes hass.data[DOMAIN], or removes it with the last entry, while
+        # this loop is suspended.
+        entries = list(hass.data.get(DOMAIN, {}).values())
+        for entry_data in entries:
             if isinstance(entry_data, dict) and "coordinator" in entry_data:
                 await entry_data["coordinator"].async_refresh()
-        _LOGGER.debug("Forced refresh for %s coordinator(s)", len(hass.data[DOMAIN]))
+        _LOGGER.debug("Forced refresh for %s coordinator(s)", len(entries))
 
     # Register service if not already registered
     if not hass.services.has_service(DOMAIN, "force_refresh"):
