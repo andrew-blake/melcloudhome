@@ -38,7 +38,6 @@ class ATAClimate(ATAEntityBase, ClimateEntity):  # type: ignore[misc]
     _attr_has_entity_name = True  # Use device name + entity name pattern
     _attr_translation_key = "melcloudhome"  # For icon translations
     _attr_native_temperature_unit = _attr_temperature_unit = "°C"
-    _attr_max_temp = TEMP_MAX_HEAT
 
     def __init__(
         self,
@@ -171,13 +170,36 @@ class ATAClimate(ATAEntityBase, ClimateEntity):  # type: ignore[misc]
         # Normalize API capitalized value to lowercase for HA
         return device.vane_horizontal_direction.lower()
 
+    def _temp_limits(self) -> tuple[float, float]:
+        """Return (min, max) for the current mode, from the unit's capabilities.
+
+        The API reports separate limits per mode and per unit (ducted units
+        differ from wall-mounted ones), and ignores an out-of-range write
+        while still answering 200. Falls back to the wall-mounted defaults
+        when the unit reports no capabilities.
+        """
+        device = self.get_device()
+        caps = device.capabilities if device else None
+        mode = self.hvac_mode
+        if caps is None:
+            if mode == HVACMode.HEAT:
+                return TEMP_MIN_HEAT, TEMP_MAX_HEAT
+            return TEMP_MIN_COOL_DRY, TEMP_MAX_HEAT
+        if mode == HVACMode.HEAT:
+            return caps.min_temp_heat, caps.max_temp_heat
+        if mode == HVACMode.AUTO:
+            return caps.min_temp_automatic, caps.max_temp_automatic
+        return caps.min_temp_cool_dry, caps.max_temp_cool_dry
+
     @property
     def min_temp(self) -> float:
-        """Return the minimum temperature."""
-        # Heat mode allows lower minimum than other modes
-        if self.hvac_mode == HVACMode.HEAT:
-            return TEMP_MIN_HEAT
-        return TEMP_MIN_COOL_DRY
+        """Return the minimum temperature for the current mode."""
+        return self._temp_limits()[0]
+
+    @property
+    def max_temp(self) -> float:
+        """Return the maximum temperature for the current mode."""
+        return self._temp_limits()[1]
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
