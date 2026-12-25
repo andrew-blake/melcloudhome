@@ -1,0 +1,247 @@
+{
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje MELCloud Home",
+        "data": {
+          "enable_websocket": "Aktualizacje w czasie rzeczywistym"
+        },
+        "data_description": {
+          "enable_websocket": "Zmiany wykonane pilotem lub w aplikacji MELCloud Home pojawiają się w ciągu kilku sekund."
+        }
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz z MELCloud Home",
+        "description": "Podaj dane logowania do MELCloud Home",
+        "data": {
+          "email": "E-mail",
+          "password": "Hasło",
+          "debug_mode": "Połącz z serwerem testowym"
+        },
+        "data_description": {
+          "debug_mode": "Tylko dla programistów - łączy z lokalnym serwerem testowym zamiast z API MELCloud"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autoryzacja wygasła dla {name}",
+        "description": "Zaktualizuj hasło dla {email}",
+        "data": {
+          "password": "Hasło"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień konfigurację",
+        "description": "Zaktualizuj dane logowania dla {email}",
+        "data": {
+          "password": "Hasło"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Nieprawidłowy e-mail lub hasło",
+      "cannot_connect": "Nie można połączyć się z MELCloud Home. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "service_unavailable": "Usługa MELCloud jest chwilowo niedostępna. Problem leży po stronie serwera - spróbuj później.",
+      "unknown": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie."
+    },
+    "abort": {
+      "already_configured": "To konto jest już skonfigurowane",
+      "reauth_successful": "Ponowne uwierzytelnienie się powiodło",
+      "reconfigure_successful": "Dane logowania zostały zaktualizowane"
+    }
+  },
+  "entity": {
+    "climate": {
+      "melcloudhome": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "one": "Bieg 1",
+              "two": "Bieg 2",
+              "three": "Bieg 3",
+              "four": "Bieg 4",
+              "five": "Bieg 5"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "auto": "Auto",
+              "swing": "Wachlowanie",
+              "one": "Pozycja 1",
+              "two": "Pozycja 2",
+              "three": "Pozycja 3",
+              "four": "Pozycja 4",
+              "five": "Pozycja 5"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Auto",
+              "swing": "Wachlowanie",
+              "left": "Lewo",
+              "leftcentre": "Lewo od środka",
+              "centre": "Środek",
+              "rightcentre": "Prawo od środka",
+              "right": "Prawo"
+            }
+          }
+        }
+      },
+      "zone": {
+        "name": "Strefa {zone}",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "room": "Temperatura pokojowa",
+              "flow": "Temperatura zasilania",
+              "curve": "Krzywa grzewcza"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Temperatura w pomieszczeniu"
+      },
+      "actual_fan_speed": {
+        "name": "Aktualny bieg wentylatora",
+        "state": {
+          "off": "Wyłączony",
+          "one": "Bieg 1",
+          "two": "Bieg 2",
+          "three": "Bieg 3",
+          "four": "Bieg 4",
+          "five": "Bieg 5"
+        }
+      },
+      "wifi_signal": {
+        "name": "Sygnał WiFi"
+      },
+      "energy": {
+        "name": "Energia"
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "frost_protection_min": {
+        "name": "Ochrona przed mrozem - minimum"
+      },
+      "frost_protection_max": {
+        "name": "Ochrona przed mrozem - maksimum"
+      },
+      "overheat_protection_min": {
+        "name": "Ochrona przed przegrzaniem - minimum"
+      },
+      "overheat_protection_max": {
+        "name": "Ochrona przed przegrzaniem - maksimum"
+      },
+      "holiday_mode_start_date": {
+        "name": "Tryb urlopowy - początek"
+      },
+      "holiday_mode_end_date": {
+        "name": "Tryb urlopowy - koniec"
+      },
+      "zone_1_temperature": {
+        "name": "Temperatura strefy 1"
+      },
+      "zone_2_temperature": {
+        "name": "Temperatura strefy 2"
+      },
+      "tank_temperature": {
+        "name": "Temperatura zasobnika CWU"
+      },
+      "operation_status": {
+        "name": "Status pracy"
+      },
+      "flow_temperature": {
+        "name": "Temperatura zasilania"
+      },
+      "return_temperature": {
+        "name": "Temperatura powrotu"
+      },
+      "flow_temperature_zone1": {
+        "name": "Temperatura zasilania strefy 1"
+      },
+      "return_temperature_zone1": {
+        "name": "Temperatura powrotu strefy 1"
+      },
+      "flow_temperature_zone2": {
+        "name": "Temperatura zasilania strefy 2"
+      },
+      "return_temperature_zone2": {
+        "name": "Temperatura powrotu strefy 2"
+      },
+      "flow_temperature_boiler": {
+        "name": "Temperatura zasilania kotła"
+      },
+      "return_temperature_boiler": {
+        "name": "Temperatura powrotu kotła"
+      },
+      "energy_consumed": {
+        "name": "Energia pobrana"
+      },
+      "energy_produced": {
+        "name": "Energia wyprodukowana"
+      },
+      "cop": {
+        "name": "Współczynnik COP"
+      }
+    },
+    "binary_sensor": {
+      "error_state": {
+        "name": "Błąd"
+      },
+      "connection_state": {
+        "name": "Stan połączenia"
+      },
+      "realtime_updates": {
+        "name": "Aktualizacje w czasie rzeczywistym"
+      },
+      "forced_dhw_active": {
+        "name": "Wymuszone grzanie CWU"
+      },
+      "frost_protection": {
+        "name": "Ochrona przed mrozem"
+      },
+      "overheat_protection": {
+        "name": "Ochrona przed przegrzaniem"
+      },
+      "holiday_mode": {
+        "name": "Tryb urlopowy"
+      }
+    },
+    "fan": {
+      "melcloudhome": {
+        "name": "Wentylator klimatyzatora",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Auto"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "system_power": {
+        "name": "Zasilanie systemu"
+      }
+    },
+    "water_heater": {
+      "tank": {
+        "name": "Zasobnik CWU"
+      }
+    }
+  },
+  "services": {
+    "force_refresh": {
+      "name": "Wymuś odświeżenie",
+      "description": "Natychmiast pobiera dane urządzeń z serwerów MELCloud (do testów i rozwoju)"
+    }
+  }
+}
