@@ -27,7 +27,7 @@
         }
       },
       "reauth_confirm": {
-        "title": "Uwierzytelnienie wygasło dla {name}",
+        "title": "Autoryzacja wygasła dla {name}",
         "description": "Zaktualizuj hasło dla {email}",
         "data": {
           "password": "Hasło"
@@ -49,7 +49,7 @@
     },
     "abort": {
       "already_configured": "To konto jest już skonfigurowane",
-      "reauth_successful": "Ponowne uwierzytelnienie powiodło się",
+      "reauth_successful": "Ponowne uwierzytelnienie się powiodło",
       "reconfigure_successful": "Dane logowania zostały zaktualizowane"
     }
   },
