@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 
     from custom_components.melcloudhome.api.models import Building, UserContext
     from custom_components.melcloudhome.api.models_ata import (
+        AirToAirCapabilities,
         AirToAirUnit,
         ProtectionModeState,
     )
@@ -449,6 +450,7 @@ def create_mock_ata_unit(
     number_of_fan_speeds: int = 5,
     has_swing: bool = True,
     has_air_direction: bool = True,
+    capabilities: "AirToAirCapabilities | None" = None,
 ) -> "AirToAirUnit":
     """Create a mock AirToAirUnit for testing."""
     from custom_components.melcloudhome.api.models_ata import (
@@ -471,7 +473,8 @@ def create_mock_ata_unit(
         is_in_error=is_in_error,
         error_code=error_code,
         time_zone=None,
-        capabilities=AirToAirCapabilities(
+        capabilities=capabilities
+        or AirToAirCapabilities(
             has_energy_consumed_meter=has_energy_meter,
             number_of_fan_speeds=number_of_fan_speeds,
             has_swing=has_swing,

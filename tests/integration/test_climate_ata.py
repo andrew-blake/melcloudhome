@@ -528,3 +528,43 @@ async def test_set_temperature_rejects_a_mode_the_unit_does_not_support(
 
     mock_client.ata.set_temperature.assert_not_called()
     mock_client.ata.set_power_and_mode.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("operation_mode", "expected_min", "expected_max"),
+    [("Heat", 10.0, 28.0), ("Cool", 19.0, 30.0), ("Automatic", 19.0, 28.0)],
+)
+async def test_temperature_limits_come_from_the_unit_capabilities(
+    hass: HomeAssistant,
+    operation_mode: str,
+    expected_min: float,
+    expected_max: float,
+) -> None:
+    """A ducted unit reports narrower limits than the wall-mounted defaults.
+
+    The API ignores an out-of-range write with HTTP 200, so offering the
+    default 16-31 range lets the UI show a setpoint the unit never reaches.
+    """
+    from custom_components.melcloudhome.api.models_ata import AirToAirCapabilities
+
+    ducted = AirToAirCapabilities(
+        min_temp_heat=10.0,
+        max_temp_heat=28.0,
+        min_temp_cool_dry=19.0,
+        max_temp_cool_dry=30.0,
+        min_temp_automatic=19.0,
+        max_temp_automatic=28.0,
+    )
+    unit = create_mock_ata_unit(operation_mode=operation_mode, capabilities=ducted)
+    mock_context = create_mock_ata_user_context(
+        buildings=[create_mock_ata_building(units=[unit])]
+    )
+    await setup_ata_integration_custom(
+        hass, mock_context, configure_client=_configure_ata_controls
+    )
+
+    state = hass.states.get(entity_id_for(hass, _CLIMATE_ENTITY))
+    assert state is not None
+    assert state.attributes["min_temp"] == expected_min
+    assert state.attributes["max_temp"] == expected_max
