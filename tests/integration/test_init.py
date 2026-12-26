@@ -7,14 +7,25 @@ which provides mock Home Assistant fixtures. They run in Docker or CI.
 Run with: make test-integration
 """
 
+import inspect
+import re
+from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 import pytest
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.util import dt as dt_util
 
-from custom_components.melcloudhome.const import DOMAIN
+from custom_components.melcloudhome.api.exceptions import (
+    ApiError,
+    AuthenticationError,
+    ServiceUnavailableError,
+)
+from custom_components.melcloudhome.const import CONF_ENABLE_WEBSOCKET, DOMAIN
 
 from .conftest import (
     create_mock_ata_unit,
@@ -22,7 +33,7 @@ from .conftest import (
     create_mock_entry,
     patched_client,
 )
-from .ha_testing import MockConfigEntry
+from .ha_testing import MockConfigEntry, async_fire_time_changed
 
 # Mock where the name is looked up, not where it's defined
 # __init__.py IS the melcloudhome module (not __init__ submodule)
@@ -108,8 +119,6 @@ async def test_token_only_data_updates_do_not_reload(
     must not register update listeners (options reloads go through
     ``OptionsFlowWithReload`` instead).
     """
-    from custom_components.melcloudhome.const import CONF_ENABLE_WEBSOCKET
-
     with patch(MOCK_CLIENT_PATH) as mock_client:
         client = mock_client.return_value
         client.get_wifi_signal = AsyncMock(return_value=None)
@@ -468,3 +477,70 @@ async def test_existing_install_gaining_a_unit_names_only_the_new_device(
     ]
     new = _device(hass, entry, new_id)
     assert (new.name, new.name_by_user, new.area_id) == ("Living Room", None, None)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        # Recent HA words a timeout itself; the oldest supported leaves it blank
+        (TimeoutError(), r"timed out|TimeoutError"),
+        (ServiceUnavailableError(503), r"HTTP 503"),
+        (ApiError("Network error: no route"), r"Network error: no route"),
+    ],
+    ids=["timeout", "outage", "network"],
+)
+async def test_failed_first_refresh_shows_the_cause(
+    hass: HomeAssistant, error: Exception, expected: str
+) -> None:
+    """The entry's retry reason names what went wrong (#449)."""
+    with patched_client([]) as client:
+        client.get_user_context = AsyncMock(side_effect=error)
+        entry = create_mock_entry()
+        entry.add_to_hass(hass)
+        await _set_up(hass, entry)
+
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+        assert re.search(expected, entry.reason or "", re.IGNORECASE)
+        client.close.assert_awaited()
+
+
+@pytest.mark.asyncio
+async def test_rejected_login_during_setup_starts_reauth(hass: HomeAssistant) -> None:
+    """A rejected password asks the user to sign in instead of retrying."""
+    with patched_client([]) as client:
+        client.has_refresh_token = False
+        client.get_user_context = AsyncMock(side_effect=AuthenticationError("expired"))
+        client.login = AsyncMock(side_effect=AuthenticationError("rejected"))
+        entry = create_mock_entry()
+        entry.add_to_hass(hass)
+        await _set_up(hass, entry)
+
+        assert entry.state is ConfigEntryState.SETUP_ERROR
+        flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+        assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    "retry_after" not in inspect.signature(ConfigEntryNotReady.__init__).parameters,
+    reason="this Home Assistant has no retry delay for setup",
+)
+async def test_outage_during_setup_waits_before_retrying(hass: HomeAssistant) -> None:
+    """A 5xx during setup keeps the coordinator's 120 s delay."""
+    with patched_client([]) as client:
+        client.get_user_context = AsyncMock(side_effect=ServiceUnavailableError(503))
+        # The WebSocket task never ends, so waiting on background tasks would hang
+        entry = create_mock_entry({CONF_ENABLE_WEBSOCKET: False})
+        entry.add_to_hass(hass)
+        await _set_up(hass, entry)
+        client.get_user_context.side_effect = None
+        client.get_user_context.return_value = _create_mock_user_context()
+
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=60))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=125))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert entry.state is ConfigEntryState.LOADED

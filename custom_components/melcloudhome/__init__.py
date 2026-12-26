@@ -163,7 +163,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up MELCloud Home from a config entry."""
     # Lazy imports - see module docstring for explanation
     from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
-    from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+    from homeassistant.exceptions import ConfigEntryNotReady
 
     from .const import CONF_DEBUG_MODE, DOMAIN
     from .coordinator import MELCloudHomeCoordinator
@@ -197,15 +197,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Fetch initial data (coordinator handles login automatically)
     try:
         await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryAuthFailed:
-        # Re-raise auth failures for HA to handle
-        await client.close()
-        raise
     except Exception as err:
         await client.close()
-        raise ConfigEntryNotReady(
-            "Failed to fetch initial data. Please try again later."
-        ) from err
+        if isinstance(err, ConfigEntryNotReady) and not str(err):
+            # Older HA versions leave the message blank for a plain timeout
+            raise ConfigEntryNotReady(type(err.__cause__).__name__) from err
+        # HA's own error carries the cause and any retry delay
+        raise
 
     # Set up energy polling
     await coordinator.async_setup()
