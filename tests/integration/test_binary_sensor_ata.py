@@ -337,3 +337,38 @@ async def test_holiday_mode_active_attribute_exposed(hass: HomeAssistant) -> Non
     assert state.attributes["active"] is True
     assert "start_date" not in state.attributes
     assert "end_date" not in state.attributes
+
+
+@pytest.mark.asyncio
+async def test_connection_state_off_when_cloud_reports_unit_disconnected(
+    hass: HomeAssistant,
+) -> None:
+    """A poll that succeeds still shows the unit offline when isConnected is false."""
+    offline_unit = create_mock_ata_unit(is_connected=False)
+    mock_context = create_mock_ata_user_context(
+        [create_mock_ata_building(units=[offline_unit])]
+    )
+    await setup_ata_integration_custom(hass, mock_context)
+
+    connection_sensor_id = entity_id_for(
+        hass,
+        ("binary_sensor", "a1b2c3d4-5678-9abc-def0-123456789abc_connection_state"),
+    )
+    assert hass.states.get(connection_sensor_id).state == STATE_OFF
+
+
+@pytest.mark.asyncio
+async def test_connection_state_on_when_isconnected_is_not_reported(
+    hass: HomeAssistant,
+) -> None:
+    """A unit with no isConnected value is not treated as offline."""
+    mock_context = create_mock_ata_user_context(
+        [create_mock_ata_building(units=[create_mock_ata_unit(is_connected=None)])]
+    )
+    await setup_ata_integration_custom(hass, mock_context)
+
+    connection_sensor_id = entity_id_for(
+        hass,
+        ("binary_sensor", "a1b2c3d4-5678-9abc-def0-123456789abc_connection_state"),
+    )
+    assert hass.states.get(connection_sensor_id).state == STATE_ON

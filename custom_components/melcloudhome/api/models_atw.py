@@ -10,6 +10,7 @@ from .parsing import (
     Reading,
     parse_bool as _parse_bool,
     parse_float as _parse_float,
+    parse_optional_bool,
     strip_line_breaks,
 )
 
@@ -234,6 +235,11 @@ class AirToWaterUnit:
     energy_produced: float | None = None  # kWh (cumulative)
     cop: float | None = None  # Coefficient of Performance (produced/consumed)
 
+    # Whether the cloud reports the unit as connected (top-level "isConnected"
+    # on the /context unit). None when absent, so a missing value never reads
+    # as offline.
+    is_connected: bool | None = None
+
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "AirToWaterUnit":
         """Create from API response dict.
@@ -322,4 +328,5 @@ class AirToWaterUnit:
             # Holiday Mode & Frost Protection
             holiday_mode_enabled=holiday_enabled,
             frost_protection_enabled=frost_enabled,
+            is_connected=parse_optional_bool(data.get("isConnected")),
         )
