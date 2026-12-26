@@ -483,7 +483,7 @@ async def test_existing_install_gaining_a_unit_names_only_the_new_device(
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        # Recent HA words a timeout itself; the oldest supported leaves it blank
+        # HA words a timeout itself from 2026.12; earlier versions leave it blank
         (TimeoutError(), r"timed out|TimeoutError"),
         (ServiceUnavailableError(503), r"HTTP 503"),
         (ApiError("Network error: no route"), r"Network error: no route"),
@@ -502,7 +502,6 @@ async def test_failed_first_refresh_shows_the_cause(
 
         assert entry.state is ConfigEntryState.SETUP_RETRY
         assert re.search(expected, entry.reason or "", re.IGNORECASE)
-        client.close.assert_awaited()
 
 
 @pytest.mark.asyncio

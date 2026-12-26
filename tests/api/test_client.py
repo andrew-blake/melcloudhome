@@ -3,11 +3,13 @@
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, PropertyMock
 
+import aiohttp
 import pytest
 
 from custom_components.melcloudhome.api.auth import MELCloudHomeAuth
 from custom_components.melcloudhome.api.client import MELCloudHomeClient
 from custom_components.melcloudhome.api.exceptions import (
+    ApiError,
     AuthenticationError,
     ServiceUnavailableError,
 )
@@ -212,6 +214,20 @@ class TestProactiveTokenRefresh:
         await client._api_request("GET", "/context")
 
         mock_refresh.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_network_error_during_refresh_is_an_api_error(self, mocker):
+        """A network error while refreshing is wrapped like any other request's."""
+        client = MELCloudHomeClient()
+        client._auth.restore_tokens("expired", "refresh", 0.0)
+        mocker.patch.object(
+            client._auth,
+            "refresh_access_token",
+            new=AsyncMock(side_effect=aiohttp.ClientConnectionError("no route")),
+        )
+
+        with pytest.raises(ApiError, match="Network error: no route"):
+            await client.get_user_context()
 
     @pytest.mark.asyncio
     async def test_refresh_failure_falls_through_to_auth_check(

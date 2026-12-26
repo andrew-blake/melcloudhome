@@ -186,6 +186,32 @@ class MELCloudHomeClient:
             raise ApiError("WebSocket token response missing 'hash'")
         return str(ws_hash)
 
+    async def _refresh_expired_token(self) -> None:
+        """Refresh the access token if it has expired.
+
+        The lock prevents concurrent refreshes from racing on single-use
+        refresh tokens.
+
+        Raises:
+            ApiError: On a network error
+        """
+        if self._auth.is_token_expired and self._auth.refresh_token:
+            async with self._refresh_lock:
+                # Double-check after acquiring lock — another request may have
+                # already refreshed while we waited
+                if self._auth.is_token_expired:
+                    try:
+                        await self._auth.refresh_access_token()
+                        _LOGGER.debug("Proactive token refresh successful")
+                        if self._on_tokens_refreshed:
+                            self._on_tokens_refreshed()
+                    except AuthenticationError:
+                        _LOGGER.warning(
+                            "Proactive token refresh failed, will retry via login"
+                        )
+                    except aiohttp.ClientError as err:
+                        raise ApiError(f"Network error: {err}") from err
+
     async def _api_request(
         self,
         method: str,
@@ -206,24 +232,9 @@ class MELCloudHomeClient:
             AuthenticationError: If not authenticated
             ApiError: If API request fails
         """
-        # Proactive token refresh BEFORE acquiring pacer — refresh_access_token
-        # also acquires the pacer, so nesting would deadlock (asyncio.Lock is
-        # not reentrant). Lock prevents concurrent refreshes from racing on
-        # single-use refresh tokens.
-        if self._auth.is_token_expired and self._auth.refresh_token:
-            async with self._refresh_lock:
-                # Double-check after acquiring lock — another request may have
-                # already refreshed while we waited
-                if self._auth.is_token_expired:
-                    try:
-                        await self._auth.refresh_access_token()
-                        _LOGGER.debug("Proactive token refresh successful")
-                        if self._on_tokens_refreshed:
-                            self._on_tokens_refreshed()
-                    except AuthenticationError:
-                        _LOGGER.warning(
-                            "Proactive token refresh failed, will retry via login"
-                        )
+        # BEFORE acquiring the pacer: refresh_access_token also acquires it, so
+        # nesting would deadlock (asyncio.Lock is not reentrant).
+        await self._refresh_expired_token()
 
         async with self._request_pacer:
             if not self._auth.is_authenticated:
