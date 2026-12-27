@@ -1,0 +1,247 @@
+{
+  "options": {
+    "step": {
+      "init": {
+        "title": "Налаштування MELCloud Home",
+        "data": {
+          "enable_websocket": "Оновлення в реальному часі"
+        },
+        "data_description": {
+          "enable_websocket": "Зміни, внесені пультом дистанційного керування або в застосунку MELCloud Home, відображаються за кілька секунд."
+        }
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Підключення до MELCloud Home",
+        "description": "Введіть облікові дані MELCloud Home",
+        "data": {
+          "email": "Електронна пошта",
+          "password": "Пароль",
+          "debug_mode": "Підключитися до тестового сервера"
+        },
+        "data_description": {
+          "debug_mode": "Лише для розробки: підключення до локального тестового сервера замість робочого API MELCloud"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Закінчився термін дії автентифікації для {name}",
+        "description": "Оновіть пароль для {email}",
+        "data": {
+          "password": "Пароль"
+        }
+      },
+      "reconfigure": {
+        "title": "Повторне налаштування",
+        "description": "Оновіть облікові дані для {email}",
+        "data": {
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Неправильна електронна пошта або пароль",
+      "cannot_connect": "Не вдалося підключитися до MELCloud Home. Перевірте підключення до інтернету та повторіть спробу.",
+      "service_unavailable": "Сервіс MELCloud наразі недоступний. Це проблема на стороні сервера. Повторіть спробу пізніше.",
+      "unknown": "Сталася неочікувана помилка. Повторіть спробу."
+    },
+    "abort": {
+      "already_configured": "Цей обліковий запис уже налаштовано",
+      "reauth_successful": "Повторна автентифікація пройшла успішно",
+      "reconfigure_successful": "Облікові дані успішно оновлено"
+    }
+  },
+  "entity": {
+    "climate": {
+      "melcloudhome": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Авто",
+              "one": "Швидкість 1",
+              "two": "Швидкість 2",
+              "three": "Швидкість 3",
+              "four": "Швидкість 4",
+              "five": "Швидкість 5"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "auto": "Авто",
+              "swing": "Коливання жалюзі",
+              "one": "Положення 1",
+              "two": "Положення 2",
+              "three": "Положення 3",
+              "four": "Положення 4",
+              "five": "Положення 5"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Авто",
+              "swing": "Коливання жалюзі",
+              "left": "Ліворуч",
+              "leftcentre": "Лівіше центру",
+              "centre": "По центру",
+              "rightcentre": "Правіше центру",
+              "right": "Праворуч"
+            }
+          }
+        }
+      },
+      "zone": {
+        "name": "Зона {zone}",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "room": "За температурою в приміщенні",
+              "flow": "За температурою подачі",
+              "curve": "За температурною кривою"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Температура в приміщенні"
+      },
+      "actual_fan_speed": {
+        "name": "Поточна швидкість вентилятора",
+        "state": {
+          "off": "Вимкнено",
+          "one": "Швидкість 1",
+          "two": "Швидкість 2",
+          "three": "Швидкість 3",
+          "four": "Швидкість 4",
+          "five": "Швидкість 5"
+        }
+      },
+      "wifi_signal": {
+        "name": "Сигнал Wi-Fi"
+      },
+      "energy": {
+        "name": "Енергія"
+      },
+      "outdoor_temperature": {
+        "name": "Зовнішня температура"
+      },
+      "frost_protection_min": {
+        "name": "Мінімальна температура захисту від замерзання"
+      },
+      "frost_protection_max": {
+        "name": "Максимальна температура захисту від замерзання"
+      },
+      "overheat_protection_min": {
+        "name": "Мінімальна температура захисту від перегріву"
+      },
+      "overheat_protection_max": {
+        "name": "Максимальна температура захисту від перегріву"
+      },
+      "holiday_mode_start_date": {
+        "name": "Початок режиму відпустки"
+      },
+      "holiday_mode_end_date": {
+        "name": "Кінець режиму відпустки"
+      },
+      "zone_1_temperature": {
+        "name": "Температура зони 1"
+      },
+      "zone_2_temperature": {
+        "name": "Температура зони 2"
+      },
+      "tank_temperature": {
+        "name": "Температура бака"
+      },
+      "operation_status": {
+        "name": "Стан роботи"
+      },
+      "flow_temperature": {
+        "name": "Температура подачі"
+      },
+      "return_temperature": {
+        "name": "Температура зворотного потоку"
+      },
+      "flow_temperature_zone1": {
+        "name": "Температура подачі зони 1"
+      },
+      "return_temperature_zone1": {
+        "name": "Температура зворотного потоку зони 1"
+      },
+      "flow_temperature_zone2": {
+        "name": "Температура подачі зони 2"
+      },
+      "return_temperature_zone2": {
+        "name": "Температура зворотного потоку зони 2"
+      },
+      "flow_temperature_boiler": {
+        "name": "Температура подачі котла"
+      },
+      "return_temperature_boiler": {
+        "name": "Температура зворотного потоку котла"
+      },
+      "energy_consumed": {
+        "name": "Спожита енергія"
+      },
+      "energy_produced": {
+        "name": "Вироблена енергія"
+      },
+      "cop": {
+        "name": "Коефіцієнт перетворення (COP)"
+      }
+    },
+    "binary_sensor": {
+      "error_state": {
+        "name": "Стан помилки"
+      },
+      "connection_state": {
+        "name": "Стан підключення"
+      },
+      "realtime_updates": {
+        "name": "Оновлення в реальному часі"
+      },
+      "forced_dhw_active": {
+        "name": "Примусовий нагрів гарячої води активний"
+      },
+      "frost_protection": {
+        "name": "Захист від замерзання"
+      },
+      "overheat_protection": {
+        "name": "Захист від перегріву"
+      },
+      "holiday_mode": {
+        "name": "Режим відпустки"
+      }
+    },
+    "fan": {
+      "melcloudhome": {
+        "name": "Вентилятор кондиціонера",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Авто"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "system_power": {
+        "name": "Живлення системи"
+      }
+    },
+    "water_heater": {
+      "tank": {
+        "name": "Бак"
+      }
+    }
+  },
+  "services": {
+    "force_refresh": {
+      "name": "Примусове оновлення",
+      "description": "Негайно оновити дані пристроїв із серверів MELCloud (для тестування та розробки)"
+    }
+  }
+}
