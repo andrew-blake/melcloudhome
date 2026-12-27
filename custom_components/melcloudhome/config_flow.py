@@ -6,7 +6,6 @@ import logging
 from collections.abc import Mapping
 from typing import Any
 
-import aiohttp
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
@@ -19,7 +18,12 @@ from homeassistant.helpers.selector import (
 )
 
 from .api.client import MELCloudHomeClient
-from .api.exceptions import ApiError, AuthenticationError, ServiceUnavailableError
+from .api.exceptions import (
+    ApiError,
+    AuthenticationError,
+    LoginIncompleteError,
+    ServiceUnavailableError,
+)
 from .const import (
     CONF_DEBUG_MODE,
     CONF_ENABLE_WEBSOCKET,
@@ -62,13 +66,16 @@ class MELCloudHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type:
             try:
                 client = MELCloudHomeClient(debug_mode=debug_mode)
                 await client.login(email, password)
-            except AuthenticationError:
-                errors["base"] = "invalid_auth"
             except ServiceUnavailableError:
                 errors["base"] = "service_unavailable"
-            except ApiError:
+            except (LoginIncompleteError, ApiError) as err:
+                # Before AuthenticationError: LoginIncompleteError is one too
+                _LOGGER.warning("Could not log in to MELCloud Home: %s", err)
                 errors["base"] = "cannot_connect"
+            except AuthenticationError:
+                errors["base"] = "invalid_auth"
             except Exception:
+                _LOGGER.exception("Unexpected error logging in to MELCloud Home")
                 errors["base"] = "unknown"
             else:
                 # Success - create entry with token state
@@ -163,15 +170,14 @@ class MELCloudHomeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type:
             try:
                 client = MELCloudHomeClient()
                 await client.login(email, password)
-            except AuthenticationError:
-                errors["base"] = "invalid_auth"
             except ServiceUnavailableError:
                 errors["base"] = "service_unavailable"
-            except ApiError:
+            except (LoginIncompleteError, ApiError) as err:
+                # Before AuthenticationError: LoginIncompleteError is one too
+                _LOGGER.warning("Could not log in to MELCloud Home: %s", err)
                 errors["base"] = "cannot_connect"
-            except (TimeoutError, aiohttp.ClientError) as err:
-                _LOGGER.debug("Connection error during %s: %s", step_id, err)
-                errors["base"] = "cannot_connect"
+            except AuthenticationError:
+                errors["base"] = "invalid_auth"
             else:
                 return self.async_update_reload_and_abort(
                     entry,

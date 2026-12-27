@@ -25,7 +25,11 @@ from .const_shared import (
     OAUTH_SCOPES,
     USER_AGENT,
 )
-from .exceptions import AuthenticationError, ServiceUnavailableError
+from .exceptions import (
+    AuthenticationError,
+    LoginIncompleteError,
+    ServiceUnavailableError,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,6 +43,13 @@ def _mask_email(email: str) -> str:
 
 def _redact_url(url: Any) -> str:
     return re.sub(r"([?&])(code|state|hash)=[^&]*", r"\1\2=***REDACTED***", str(url))
+
+
+def _login_incomplete(step: str, status: int, url: Any = "") -> LoginIncompleteError:
+    """Describe an unexpected reply without its query, which can hold a login code."""
+    page = urlparse(str(url))
+    where = f" from {page.hostname}{page.path}" if page.hostname else ""
+    return LoginIncompleteError(f"Login stopped at {step}: HTTP {status}{where}")
 
 
 class MELCloudHomeAuth:
@@ -208,7 +219,7 @@ class MELCloudHomeAuth:
                         raise AuthenticationError("Invalid credentials (mock server)")
 
                     if resp.status != 200:
-                        raise AuthenticationError(
+                        raise LoginIncompleteError(
                             f"Mock server returned unexpected status: {resp.status}"
                         )
 
@@ -221,7 +232,7 @@ class MELCloudHomeAuth:
 
         except aiohttp.ClientError as err:
             _LOGGER.error("Mock auth connection error: %s", err)
-            raise AuthenticationError(f"Cannot connect to mock server: {err}") from err
+            raise LoginIncompleteError(f"Cannot connect to mock server: {err}") from err
 
     async def login(self, username: str, password: str) -> bool:  # noqa: C901
         """Authenticate with MELCloud Home via OAuth 2.0 PKCE.
@@ -235,6 +246,8 @@ class MELCloudHomeAuth:
 
         Raises:
             AuthenticationError: If authentication fails
+            LoginIncompleteError: If login couldn't finish for any reason other
+                than a rejected password
             ServiceUnavailableError: If server returns 5xx
         """
         _LOGGER.debug(
@@ -244,6 +257,7 @@ class MELCloudHomeAuth:
         if self._debug_mode:
             return await self._login_mock(username, password)
 
+        step = "PAR request"
         try:
             session = await self._ensure_session()
             code_verifier, code_challenge = self._generate_pkce()
@@ -270,9 +284,7 @@ class MELCloudHomeAuth:
                     if resp.status >= 500:
                         raise ServiceUnavailableError(resp.status)
                     if resp.status != 201:
-                        raise AuthenticationError(
-                            f"PAR request failed: HTTP {resp.status}"
-                        )
+                        raise _login_incomplete(step, resp.status)
                     par_data = await resp.json()
                     request_uri = par_data["request_uri"]
                     _LOGGER.debug("PAR OK: request_uri=%s...", request_uri[:50])
@@ -281,6 +293,7 @@ class MELCloudHomeAuth:
             # If the auth server already has a session (e.g. re-login after token
             # expiry), it may skip Cognito and redirect straight to the callback
             # with an auth code. We handle both paths.
+            step = "login page"
             _LOGGER.debug("Step 2: Authorize redirect to Cognito")
             authorize_url = (
                 f"{self._auth_base}/connect/authorize"
@@ -311,9 +324,7 @@ class MELCloudHomeAuth:
                             html = await resp.text()
                             csrf_token = self._extract_csrf_token(html)
                             if not csrf_token:
-                                raise AuthenticationError(
-                                    "Failed to extract CSRF token from Cognito login page"
-                                )
+                                raise _login_incomplete(step, resp.status, final_url)
                             cognito_login_url = final_url
                             _LOGGER.debug("Cognito login page OK")
 
@@ -337,8 +348,8 @@ class MELCloudHomeAuth:
                                 if callback_match:
                                     callback_qs = callback_match.group(1)
                                 else:
-                                    raise AuthenticationError(
-                                        f"Unexpected auth response: {final_url}"
+                                    raise _login_incomplete(
+                                        step, resp.status, final_url
                                     )
 
                 except aiohttp.NonHttpUrlRedirectClientError as err:
@@ -350,15 +361,16 @@ class MELCloudHomeAuth:
                             "Existing session: extracted code from redirect URI"
                         )
                     else:
-                        raise AuthenticationError(
-                            f"Unexpected redirect: {err}"
-                        ) from err
+                        raise LoginIncompleteError(
+                            f"Login stopped at {step}: unexpected redirect"
+                        ) from None
 
             # Follow the callback only after the pacer block above has exited:
             # _follow_callback_for_code takes the pacer itself, and the pacer's
             # asyncio.Lock is not reentrant, so calling it from inside that
             # block deadlocks every later API request until HA restarts.
             if callback_qs:
+                step = "callback"
                 auth_code = await self._follow_callback_for_code(session, callback_qs)
                 _LOGGER.info("Existing session: followed callback for code")
 
@@ -366,11 +378,13 @@ class MELCloudHomeAuth:
             if auth_code:
                 _LOGGER.info("Re-login with existing session (skipping credentials)")
                 # Jump to step 6 (token exchange)
+                step = "token exchange"
                 return await self._exchange_code_for_tokens(
                     session, auth_code, code_verifier
                 )
 
             # Step 3: Submit credentials to Cognito
+            step = "password check"
             _LOGGER.debug("Step 3: Submit credentials to Cognito")
             async with self._request_pacer:  # noqa: SIM117
                 async with session.post(
@@ -396,10 +410,13 @@ class MELCloudHomeAuth:
 
                     if resp.status >= 500:
                         raise ServiceUnavailableError(resp.status)
+                    if resp.status in (403, 429):
+                        # Blocked or rate limited: no verdict on the password
+                        raise _login_incomplete(step, resp.status, final_url)
 
                     body = await resp.text()
 
-                    # Check for auth errors
+                    # Still on Cognito: it rejected the password
                     parsed = urlparse(final_url)
                     if parsed.hostname and parsed.hostname.endswith(
                         COGNITO_DOMAIN_SUFFIX
@@ -417,12 +434,11 @@ class MELCloudHomeAuth:
                     r"code=([^&\"' ]+)", body
                 )
                 if not code_match:
-                    raise AuthenticationError(
-                        "Failed to extract auth code or callback URL"
-                    )
+                    raise _login_incomplete(step, resp.status, final_url)
                 auth_code = code_match.group(1)
             else:
                 # Step 5: Follow callback to get melcloudhome:// redirect with auth code
+                step = "callback"
                 _LOGGER.debug("Step 5: Follow callback for auth code")
                 auth_code = await self._follow_callback_for_code(
                     session, callback_match.group(1)
@@ -431,20 +447,22 @@ class MELCloudHomeAuth:
             _LOGGER.debug("Got auth code")
 
             # Step 6: Exchange code for tokens
+            step = "token exchange"
             return await self._exchange_code_for_tokens(
                 session, auth_code, code_verifier
             )
 
-        except aiohttp.ClientError as err:
-            raise AuthenticationError(
-                f"Network error during authentication: {err}"
-            ) from err
+        except (AuthenticationError, ServiceUnavailableError):
+            raise
+        except aiohttp.ClientConnectorError as err:
+            # Names the host only: DNS, refused connection or certificate
+            raise LoginIncompleteError(f"Login stopped at {step}: {err}") from err
         except Exception as err:
-            if isinstance(err, (AuthenticationError, ServiceUnavailableError)):
-                raise
-            raise AuthenticationError(
-                f"Unexpected error during authentication: {err}"
-            ) from err
+            # Other errors can quote a URL that holds a login code, so neither
+            # their text nor their traceback is passed on
+            raise LoginIncompleteError(
+                f"Login stopped at {step}: {type(err).__name__}"
+            ) from None
 
     async def _exchange_code_for_tokens(
         self,
@@ -469,9 +487,7 @@ class MELCloudHomeAuth:
                 if resp.status >= 500:
                     raise ServiceUnavailableError(resp.status)
                 if resp.status != 200:
-                    raise AuthenticationError(
-                        f"Token exchange failed: HTTP {resp.status}"
-                    )
+                    raise _login_incomplete("token exchange", resp.status)
 
                 token_data = await resp.json()
                 self._access_token = token_data["access_token"]
@@ -503,7 +519,7 @@ class MELCloudHomeAuth:
                 return code_match.group(1)
 
         if not location or location == "/":
-            raise AuthenticationError("Callback returned empty or root redirect")
+            raise _login_incomplete("callback", cb_resp.status)
 
         # Follow one more redirect hop
         redirect_url = (
@@ -519,7 +535,7 @@ class MELCloudHomeAuth:
 
         code_match = re.search(r"code=([^&]+)", location)
         if not code_match:
-            raise AuthenticationError("Failed to extract auth code from redirect")
+            raise _login_incomplete("callback", cb_resp2.status)
         return code_match.group(1)
 
     async def refresh_access_token(self) -> bool:

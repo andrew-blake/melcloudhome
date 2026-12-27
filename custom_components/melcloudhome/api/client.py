@@ -95,7 +95,8 @@ class MELCloudHomeClient:
             True if authentication successful
 
         Raises:
-            AuthenticationError: If authentication fails
+            AuthenticationError: If the password is rejected
+            LoginIncompleteError: If login couldn't finish for another reason
         """
         return await self._auth.login(username, password)
 
