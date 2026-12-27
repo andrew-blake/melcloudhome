@@ -685,7 +685,8 @@ class MELCloudHomeCoordinator(DataUpdateCoordinator[UserContext]):
             Result of operation
 
         Raises:
-            ConfigEntryAuthFailed: If re-authentication fails (triggers HA repair UI)
+            ConfigEntryAuthFailed: If login fails (triggers HA repair UI)
+            UpdateFailed: If MELCloud still refuses the request after a good login
             HomeAssistantError: For other API errors
 
         Note: This changes behavior from UpdateFailed to ConfigEntryAuthFailed,
@@ -733,8 +734,9 @@ class MELCloudHomeCoordinator(DataUpdateCoordinator[UserContext]):
             try:
                 return await operation()
             except AuthenticationError as err:
-                raise ConfigEntryAuthFailed(
-                    "Authentication failed after re-auth. Please reconfigure."
+                # The password isn't the problem, so don't ask for it
+                raise UpdateFailed(
+                    "MELCloud refused the request right after a successful login"
                 ) from err
 
         except ServiceUnavailableError:

@@ -19,7 +19,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.util import dt as dt_util
 
-from custom_components.melcloudhome.api.exceptions import ServiceUnavailableError
+from custom_components.melcloudhome.api.exceptions import (
+    AuthenticationError,
+    ServiceUnavailableError,
+)
 from custom_components.melcloudhome.api.models import Building
 from custom_components.melcloudhome.api.parsing import Reading
 from custom_components.melcloudhome.const import CONF_ENABLE_WEBSOCKET, DOMAIN
@@ -267,6 +270,20 @@ async def test_a_rejected_login_stops_the_batch_and_says_so(
         "Wi-Fi signal for Test Unit failed and the sensor will keep its previous "
         "value until a fetch succeeds: ConfigEntryAuthFailed: auth"
     ]
+
+
+@pytest.mark.asyncio
+async def test_refusals_after_a_good_login_stop_the_batch(hass: HomeAssistant) -> None:
+    """MELCloud can refuse every request although login works: log in once only."""
+    get_wifi_signal = AsyncMock(return_value=Reading(-56, STAMP))
+    _, client = await _setup(hass, get_wifi_signal)  # two units
+    client.has_refresh_token = False
+    client.login.reset_mock()
+    get_wifi_signal.side_effect = AuthenticationError("Session expired")
+
+    await _advance(hass, 31)
+
+    assert client.login.await_count == 1
 
 
 @pytest.mark.asyncio

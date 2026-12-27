@@ -17,6 +17,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.melcloudhome.api.client import MELCloudHomeClient
 from custom_components.melcloudhome.api.exceptions import (
@@ -139,11 +140,11 @@ async def test_concurrent_calls_trigger_single_reauth(coordinator):
 
 
 @pytest.mark.asyncio
-async def test_final_retry_catches_auth_error(coordinator):
-    """Test final retry after re-auth catches AuthenticationError (safety net)."""
+async def test_refusal_after_a_good_login_is_a_failed_update(coordinator):
+    """The login just worked, so asking for the password again can't help."""
     operation = AsyncMock(side_effect=AuthenticationError("Session expired"))
 
-    with pytest.raises(ConfigEntryAuthFailed, match="after re-auth"):
+    with pytest.raises(UpdateFailed, match="right after a successful login"):
         await coordinator._execute_with_retry(operation, "test_op")
 
 
