@@ -96,6 +96,7 @@ ATW support is **production-ready** - Available in v2.0.0 and tested on real har
 |-------|------------|----------|--------|
 | Ecodan | ERSC-VM2D | Full features (heating, cooling, energy) | ✅ Tested on real hardware |
 | Ecodan Hydrokit | EHSCVM2D | Heating only (no cooling, no energy) | ✅ Tested on real hardware |
+| Ecodan ERST30D-VM2ED (outdoor unit SUZ-SWM60VA) | Not reported | Zone 1 and hot water | ✅ Reported working by a user (#455) |
 
 > **Note:** Feature availability auto-detected via device capabilities. See README.md ATW section for complete details.
 
