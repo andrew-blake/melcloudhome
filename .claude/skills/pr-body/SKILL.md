@@ -20,7 +20,7 @@ record.
 
 Inputs: `git diff <base>..HEAD`, `git diff --shortstat <base>..HEAD`, the linked
 ADR/plan/issue, the author's problem statement when no issue exists, and
-`.github/pull_request_template.md`.
+`.github/PULL_REQUEST_TEMPLATE.md`.
 
 **Resolve the base from the branch; a caller need not supply it.**
 `gh stack view --json` names the branch below this one in a stack; that is the
@@ -48,7 +48,7 @@ Three rules that bind even if you read nothing else. Detail and reasoning:
 
 ## The shape
 
-Three sections are required, from `.github/pull_request_template.md`. Three more
+Three sections are required, from `.github/PULL_REQUEST_TEMPLATE.md`. Three more
 are conditional, each on something you can check rather than judge. Nothing
 else: a named-but-optional section is how a template rots, and Motivation,
 Background, Implementation notes and Screenshots all invite the narrative the
@@ -179,9 +179,8 @@ Then, in order:
      a real capture of a response the tests fake, a device or account the
      change was not run against. A check with nothing to show gets no box: a
      suite the diff cannot reach, a devserver whose mock cannot show the
-     change, a second route to a check already ticked (a Docker target whose
-     suite ran in a venv), and a `/security-review` on a diff with no auth,
-     API-client or workflow change.
+     change, a second route to a check already ticked, and a `/security-review`
+     on a diff with no auth, API-client or workflow change.
 
    Each box is one claim on one line, at most about 25 words. A box says what
    the check showed, not how it ran. A suite's result is "passed" and the

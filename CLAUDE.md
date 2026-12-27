@@ -2,6 +2,8 @@
 
 This file provides quick orientation and navigation for Claude Code when working with this repository.
 
+@AGENTS.md
+
 ## What This Repo Is
 
 MELCloud Home integration for Home Assistant, distributed via HACS. Supports Air-to-Air (ATA) air conditioning units and Air-to-Water (ATW) heat pumps with full HVAC control, energy monitoring, and zone management.

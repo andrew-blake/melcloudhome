@@ -49,9 +49,16 @@ checked.
 - `good first issue` / `help wanted` are for people learning the codebase — please
   tackle those yourself rather than via an agent.
 
-PRs that look unsupervised (no test evidence, identical text posted across multiple
-issues, stray agent-tooling files in the diff) get closed without a long back-and-forth
-— happy to take another look once that's addressed.
+Before opening a PR, a person must have reviewed the change. For a code change, `make all`
+must also have passed locally, including the Docker integration tests. Running part of the
+suite, or running it without Docker, doesn't count. If you can't do this, please comment on
+the issue and leave the PR for someone who can.
+
+PRs that don't meet this, or that look unsupervised (identical text posted across multiple
+issues, stray agent-tooling files in the diff), are closed without a full review. You're
+welcome to reopen once it's done.
+
+[AGENTS.md](AGENTS.md) gives AI agents the same rules as direct instructions.
 
 ## Development Setup
 
