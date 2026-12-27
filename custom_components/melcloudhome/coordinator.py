@@ -347,6 +347,13 @@ class MELCloudHomeCoordinator(DataUpdateCoordinator[UserContext]):
         self._rebuild_caches(context)
         return context
 
+    async def async_get_unit_inventory(self) -> set[str]:
+        """Get a fresh inventory, without the normal poll's cached-data fallback."""
+        unit_ids: set[str] = await self._execute_with_retry(
+            self.client.get_unit_inventory, "device_removal_inventory"
+        )
+        return unit_ids
+
     def _rebuild_caches(self, context: UserContext) -> None:
         """Rebuild lookup caches from context data."""
         self._unit_to_building.clear()

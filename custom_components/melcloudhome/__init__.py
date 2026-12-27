@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.device_registry import DeviceEntry
 
     from .coordinator import MELCloudHomeCoordinator
 
@@ -267,6 +268,82 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # token-only ``entry.data`` writes never tear the integration down.
 
     return True
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, config_entry: ConfigEntry, device_entry: DeviceEntry
+) -> bool:
+    """Allow HA to remove only an obsolete unit, after explicit user request."""
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.helpers import device_registry as dr
+
+    from .const import DOMAIN
+
+    # Never remove the account service device or devices shared with another
+    # config entry, and do not infer a unit ID from unrelated identifiers.
+    # HA 2026.12 gives devices a single config_entry_id and deprecates
+    # config_entries. Older supported versions still permit shared devices.
+    if (owner_id := getattr(device_entry, "config_entry_id", None)) is None:
+        owners = device_entry.config_entries
+    else:
+        owners = {owner_id}
+    if (
+        config_entry.state is not ConfigEntryState.LOADED
+        or device_entry.entry_type is dr.DeviceEntryType.SERVICE
+        or owners != {config_entry.entry_id}
+        or len(device_entry.identifiers) != 1
+    ):
+        return False
+    domain, unit_id = next(iter(device_entry.identifiers))
+    if domain != DOMAIN or not unit_id or unit_id == config_entry.entry_id:
+        return False
+
+    registry = dr.async_get(hass)
+
+    def unit_not_shared() -> bool:
+        # On newer HA releases, another account may have its own registry
+        # device with the same identifier. Keep those devices untouched too.
+        if (get_devices := getattr(registry, "async_get_devices", None)) is not None:
+            matches = get_devices(identifiers={(DOMAIN, unit_id)})
+            return len(matches) == 1 and matches[0] is device_entry
+        return True
+
+    entry_data = hass.data.get(DOMAIN, {}).get(config_entry.entry_id)
+    if not entry_data or (coordinator := entry_data.get("coordinator")) is None:
+        return False
+
+    def unit_absent_from_coordinator() -> bool:
+        # If HA still knows the unit as present, wait for the next successful
+        # poll before attempting deletion. A missing snapshot proves nothing.
+        context = coordinator.data
+        return context is not None and not any(
+            unit.id == unit_id
+            for building in context.buildings
+            for unit in (*building.air_to_air_units, *building.air_to_water_units)
+        )
+
+    if not unit_not_shared() or not unit_absent_from_coordinator():
+        return False
+
+    # A normal refresh may deliberately return cached data after an outage.
+    # Require a fresh, validated account inventory instead; fail closed on
+    # errors, without changing availability or issuing any control commands.
+    try:
+        inventory = await coordinator.async_get_unit_inventory()
+    except Exception:
+        _LOGGER.warning("Cannot confirm MELCloud inventory; device removal refused")
+        return False
+
+    # Setup, unload or another registry operation may have run while awaiting
+    # the cloud. Do not approve against the old config entry/device snapshot.
+    return (
+        unit_id not in inventory
+        and config_entry.state is ConfigEntryState.LOADED
+        and hass.data.get(DOMAIN, {}).get(config_entry.entry_id) is entry_data
+        and registry.async_get(device_entry.id) is device_entry
+        and unit_not_shared()
+        and unit_absent_from_coordinator()
+    )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
