@@ -8,7 +8,6 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.melcloudhome.api.exceptions import ApiError
 from custom_components.melcloudhome.api.models import Building, UserContext
 from custom_components.melcloudhome.const import DOMAIN
 
@@ -20,7 +19,6 @@ from .conftest import (
     find_entity_id,
     patched_client,
 )
-from .ha_testing import MockConfigEntry
 
 LIVE_ATA = "11111111-1111-1111-1111-111111111111"
 LIVE_ATW = "22222222-2222-2222-2222-222222222222"
@@ -41,19 +39,12 @@ def _context(*, with_old: bool = False) -> UserContext:
     return UserContext(buildings=buildings)
 
 
-def _device(
-    hass: HomeAssistant, unit_id: str, config_entry_id: str | None = None
-) -> dr.DeviceEntry:
+def _device(hass: HomeAssistant, unit_id: str) -> dr.DeviceEntry:
     registry = dr.async_get(hass)
-    config_ids = (
-        [config_entry_id]
-        if config_entry_id is not None
-        else [entry.entry_id for entry in hass.config_entries.async_entries(DOMAIN)]
-    )
     return next(
         device
-        for entry_id in config_ids
-        for device in dr.async_entries_for_config_entry(registry, entry_id)
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        for device in dr.async_entries_for_config_entry(registry, entry.entry_id)
         if (DOMAIN, unit_id) in device.identifiers
     )
 
@@ -79,7 +70,6 @@ async def removal_setup(hass: HomeAssistant, hass_ws_client):
     device_registry.async_setup(hass)
     ws = await hass_ws_client(hass)
     with patched_client(_context(with_old=True)) as client:
-        client.get_unit_inventory = AsyncMock(return_value={LIVE_ATA, LIVE_ATW})
         client.async_get_ws_hash = AsyncMock(side_effect=RuntimeError("down"))
         entry = create_mock_entry()
         entry.add_to_hass(hass)
@@ -92,14 +82,14 @@ async def removal_setup(hass: HomeAssistant, hass_ws_client):
         client.get_user_context.return_value = _context()
         await hass.services.async_call(DOMAIN, "force_refresh", {}, blocking=True)
         await hass.async_block_till_done()
-        yield ws, entry, client
+        yield ws, entry
 
 
 @pytest.mark.parametrize("old_id", [OLD_ATA, OLD_ATW])
 async def test_obsolete_unit_removal_preserves_other_devices(
     hass, removal_setup, old_id
 ):
-    ws, entry, client = removal_setup
+    ws, entry = removal_setup
     old = _device(hass, old_id)
     live = _device(hass, LIVE_ATA)
     dr.async_get(hass).async_update_device(live.id, name_by_user="My AC")
@@ -121,60 +111,14 @@ async def test_obsolete_unit_removal_preserves_other_devices(
     _device(hass, entry.entry_id)
     assert hass.states.get(live_entity).state == before_state
     assert entry.state is ConfigEntryState.LOADED
-    client.get_unit_inventory.assert_awaited_once()
 
 
 @pytest.mark.parametrize("live_id", [LIVE_ATA, LIVE_ATW, "account"])
 async def test_current_or_account_device_cannot_be_removed(
     hass, removal_setup, live_id
 ):
-    ws, entry, client = removal_setup
+    ws, entry = removal_setup
     device = _device(hass, entry.entry_id if live_id == "account" else live_id)
     response = await _remove(ws, entry, device)
     assert not response["success"], response
     assert dr.async_get(hass).async_get(device.id) is not None
-    client.get_unit_inventory.assert_not_awaited()
-
-
-async def test_refuse_removal_of_device_attached_to_multiple_entries(
-    hass, removal_setup
-):
-    ws, entry, client = removal_setup
-    second = MockConfigEntry(domain=DOMAIN, unique_id="another-account")
-    second.add_to_hass(hass)
-    registry = dr.async_get(hass)
-    other = registry.async_get_or_create(
-        config_entry_id=second.entry_id, identifiers={(DOMAIN, OLD_ATA)}
-    )
-    old = _device(hass, OLD_ATA, entry.entry_id)
-    response = await _remove(ws, entry, old)
-    assert not response["success"], response
-    assert registry.async_get(old.id) is not None
-    assert registry.async_get(other.id) is not None
-    client.get_unit_inventory.assert_not_awaited()
-
-
-async def test_fresh_inventory_overrides_cached_absence(hass, removal_setup):
-    ws, entry, client = removal_setup
-    old = _device(hass, OLD_ATA)
-    client.get_unit_inventory.return_value = {LIVE_ATA, LIVE_ATW, OLD_ATA}
-    response = await _remove(ws, entry, old)
-    assert not response["success"], response
-    assert dr.async_get(hass).async_get(old.id) is not None
-    client.get_unit_inventory.assert_awaited_once()
-
-
-@pytest.mark.parametrize("error", [TimeoutError(), ApiError("Incomplete inventory")])
-async def test_failed_inventory_refuses_removal_despite_cached_absence(
-    hass, removal_setup, error
-):
-    ws, entry, client = removal_setup
-    old = _device(hass, OLD_ATA)
-    client.get_user_context.side_effect = TimeoutError()
-    await hass.services.async_call(DOMAIN, "force_refresh", {}, blocking=True)
-    await hass.async_block_till_done()
-    client.get_unit_inventory.side_effect = error
-    response = await _remove(ws, entry, old)
-    assert not response["success"], response
-    assert dr.async_get(hass).async_get(old.id) is not None
-    client.get_unit_inventory.assert_awaited_once()

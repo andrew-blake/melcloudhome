@@ -318,39 +318,6 @@ class MELCloudHomeClient:
         self._user_context = UserContext.from_dict(data)
         return self._user_context
 
-    async def get_unit_inventory(self) -> set[str]:
-        """Fetch a fresh, complete inventory for registry removal decisions.
-
-        Ordinary context parsing intentionally tolerates omitted lists. Here a
-        missing list is not proof that its devices are gone; refuse incomplete
-        responses. The expected keys are present in recorded /context responses,
-        including the owned and shared building lists.
-        """
-        data = await self._api_request("GET", API_USER_CONTEXT)
-        if not isinstance(data, dict):
-            raise ApiError("Invalid unit inventory")
-
-        unit_ids: set[str] = set()
-        for building_key in ("buildings", "guestBuildings"):
-            buildings = data.get(building_key)
-            if not isinstance(buildings, list):
-                raise ApiError("Incomplete building inventory")
-            for building in buildings:
-                if not isinstance(building, dict):
-                    raise ApiError("Invalid building inventory")
-                for unit_key in ("airToAirUnits", "airToWaterUnits"):
-                    units = building.get(unit_key)
-                    if not isinstance(units, list):
-                        raise ApiError("Incomplete unit inventory")
-                    for unit in units:
-                        if not isinstance(unit, dict):
-                            raise ApiError("Invalid unit inventory")
-                        unit_id = unit.get("id")
-                        if not isinstance(unit_id, str) or not unit_id:
-                            raise ApiError("Invalid unit identifier in inventory")
-                        unit_ids.add(unit_id)
-        return unit_ids
-
     # =================================================================
     # Energy/Telemetry Methods (Shared)
     # =================================================================
