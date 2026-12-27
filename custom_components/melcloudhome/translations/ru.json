@@ -1,0 +1,247 @@
+{
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки MELCloud Home",
+        "data": {
+          "enable_websocket": "Обновления в реальном времени"
+        },
+        "data_description": {
+          "enable_websocket": "Изменения, внесённые с пульта дистанционного управления или в приложении MELCloud Home, отображаются за несколько секунд."
+        }
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Подключение к MELCloud Home",
+        "description": "Введите учётные данные MELCloud Home",
+        "data": {
+          "email": "Электронная почта",
+          "password": "Пароль",
+          "debug_mode": "Подключиться к тестовому серверу"
+        },
+        "data_description": {
+          "debug_mode": "Только для разработки: подключение к локальному тестовому серверу вместо рабочего API MELCloud"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Истек срок аутентификации {name}",
+        "description": "Обновите пароль для {email}",
+        "data": {
+          "password": "Пароль"
+        }
+      },
+      "reconfigure": {
+        "title": "Повторная настройка",
+        "description": "Обновите учётные данные для {email}",
+        "data": {
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Неверный адрес электронной почты или пароль",
+      "cannot_connect": "Не удалось подключиться к MELCloud Home. Проверьте подключение к интернету и повторите попытку.",
+      "service_unavailable": "Сервис MELCloud сейчас недоступен. Это проблема на стороне сервера. Повторите попытку позже.",
+      "unknown": "Произошла непредвиденная ошибка. Повторите попытку."
+    },
+    "abort": {
+      "already_configured": "Эта учётная запись уже настроена",
+      "reauth_successful": "Повторная аутентификация выполнена успешно",
+      "reconfigure_successful": "Учётные данные успешно обновлены"
+    }
+  },
+  "entity": {
+    "climate": {
+      "melcloudhome": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "auto": "Авто",
+              "one": "Скорость 1",
+              "two": "Скорость 2",
+              "three": "Скорость 3",
+              "four": "Скорость 4",
+              "five": "Скорость 5"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "auto": "Авто",
+              "swing": "Качание жалюзи",
+              "one": "Положение 1",
+              "two": "Положение 2",
+              "three": "Положение 3",
+              "four": "Положение 4",
+              "five": "Положение 5"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Авто",
+              "swing": "Качание жалюзи",
+              "left": "Слева",
+              "leftcentre": "Левее центра",
+              "centre": "По центру",
+              "rightcentre": "Правее центра",
+              "right": "Справа"
+            }
+          }
+        }
+      },
+      "zone": {
+        "name": "Зона {zone}",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "room": "По температуре в помещении",
+              "flow": "По температуре подачи",
+              "curve": "По температурной кривой"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Температура в помещении"
+      },
+      "actual_fan_speed": {
+        "name": "Текущая скорость вентилятора",
+        "state": {
+          "off": "Выключено",
+          "one": "Скорость 1",
+          "two": "Скорость 2",
+          "three": "Скорость 3",
+          "four": "Скорость 4",
+          "five": "Скорость 5"
+        }
+      },
+      "wifi_signal": {
+        "name": "Сигнал Wi-Fi"
+      },
+      "energy": {
+        "name": "Энергия"
+      },
+      "outdoor_temperature": {
+        "name": "Наружная температура"
+      },
+      "frost_protection_min": {
+        "name": "Минимальная температура защиты от замерзания"
+      },
+      "frost_protection_max": {
+        "name": "Максимальная температура защиты от замерзания"
+      },
+      "overheat_protection_min": {
+        "name": "Минимальная температура защиты от перегрева"
+      },
+      "overheat_protection_max": {
+        "name": "Максимальная температура защиты от перегрева"
+      },
+      "holiday_mode_start_date": {
+        "name": "Начало режима отпуска"
+      },
+      "holiday_mode_end_date": {
+        "name": "Конец режима отпуска"
+      },
+      "zone_1_temperature": {
+        "name": "Температура зоны 1"
+      },
+      "zone_2_temperature": {
+        "name": "Температура зоны 2"
+      },
+      "tank_temperature": {
+        "name": "Температура бака"
+      },
+      "operation_status": {
+        "name": "Состояние работы"
+      },
+      "flow_temperature": {
+        "name": "Температура подачи"
+      },
+      "return_temperature": {
+        "name": "Температура обратной линии"
+      },
+      "flow_temperature_zone1": {
+        "name": "Температура подачи зоны 1"
+      },
+      "return_temperature_zone1": {
+        "name": "Температура обратной линии зоны 1"
+      },
+      "flow_temperature_zone2": {
+        "name": "Температура подачи зоны 2"
+      },
+      "return_temperature_zone2": {
+        "name": "Температура обратной линии зоны 2"
+      },
+      "flow_temperature_boiler": {
+        "name": "Температура подачи котла"
+      },
+      "return_temperature_boiler": {
+        "name": "Температура обратной линии котла"
+      },
+      "energy_consumed": {
+        "name": "Потреблённая энергия"
+      },
+      "energy_produced": {
+        "name": "Произведённая энергия"
+      },
+      "cop": {
+        "name": "Коэффициент преобразования (COP)"
+      }
+    },
+    "binary_sensor": {
+      "error_state": {
+        "name": "Состояние ошибки"
+      },
+      "connection_state": {
+        "name": "Состояние подключения"
+      },
+      "realtime_updates": {
+        "name": "Обновления в реальном времени"
+      },
+      "forced_dhw_active": {
+        "name": "Принудительный нагрев горячей воды активен"
+      },
+      "frost_protection": {
+        "name": "Защита от замерзания"
+      },
+      "overheat_protection": {
+        "name": "Защита от перегрева"
+      },
+      "holiday_mode": {
+        "name": "Режим отпуска"
+      }
+    },
+    "fan": {
+      "melcloudhome": {
+        "name": "Вентилятор кондиционера",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Авто"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "system_power": {
+        "name": "Питание системы"
+      }
+    },
+    "water_heater": {
+      "tank": {
+        "name": "Бак"
+      }
+    }
+  },
+  "services": {
+    "force_refresh": {
+      "name": "Принудительное обновление",
+      "description": "Немедленно обновить данные устройств с серверов MELCloud (для тестирования и разработки)"
+    }
+  }
+}
