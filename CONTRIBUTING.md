@@ -38,10 +38,15 @@ Open an issue first for anything beyond a typo or one-line fix — feature or bu
 
 ### AI and Agent-Assisted Contributions
 
-AI-assisted PRs are welcome — just make sure a human (you) has read and run the diff
-before submitting. As with any PR: it should be worth more to the project than the
-time it takes to review, which usually isn't true if an AI wrote most of it and nobody
-checked.
+Much of this integration was built with AI tools, and AI-assisted PRs are welcome. What
+matters is that you have a stake in the change: you use MELCloud Home, you own a unit it
+affects, or you're working with someone who does. PRs from people working through open
+issues across unrelated projects usually cost more to review and test than they give back,
+and may be closed for that reason.
+
+Make sure a human (you) has read and run the diff before submitting. As with any PR: it
+should be worth more to the project than the time it takes to review, which usually isn't
+true if an AI wrote most of it and nobody checked.
 
 - Note AI/agent involvement in the PR description.
 - Cite real evidence for API/device claims (cassette, HAR, hardware tested), as for any other contribution. A cassette or HAR alone isn't enough for a change that affects devices: see [Changes that affect devices](#changes-that-affect-devices).
