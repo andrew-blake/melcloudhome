@@ -14,6 +14,8 @@ no clause joins that hide a cause or bolt on a fact (0 in 4 bodies, from 15
 without the check); Opus writers still produced 4, and Sonnet writers ignored
 the check (8 with it, 8 without). Evidence:
 `_claude/skill-dev/pr-body/2026-11-25-false-coordination/RESULTS.md`.
+A contributor without Fable uses the best model they have; the fresh context
+still applies.
 
 Pass it exactly this:
 

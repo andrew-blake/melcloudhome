@@ -38,10 +38,15 @@ Open an issue first for anything beyond a typo or one-line fix — feature or bu
 
 ### AI and Agent-Assisted Contributions
 
-AI-assisted PRs are welcome — just make sure a human (you) has read and run the diff
-before submitting. As with any PR: it should be worth more to the project than the
-time it takes to review, which usually isn't true if an AI wrote most of it and nobody
-checked.
+Much of this integration was built with AI tools, and AI-assisted PRs are welcome. What
+matters is that you have a stake in the change: you use MELCloud Home, you own a unit it
+affects, or you're working with someone who does. PRs from people working through open
+issues across unrelated projects usually cost more to review and test than they give back,
+and may be closed for that reason.
+
+Make sure a human (you) has read and run the diff before submitting. As with any PR: it
+should be worth more to the project than the time it takes to review, which usually isn't
+true if an AI wrote most of it and nobody checked.
 
 - Note AI/agent involvement in the PR description.
 - Cite real evidence for API/device claims (cassette, HAR, hardware tested), as for any other contribution. A cassette or HAR alone isn't enough for a change that affects devices: see [Changes that affect devices](#changes-that-affect-devices).
@@ -49,9 +54,16 @@ checked.
 - `good first issue` / `help wanted` are for people learning the codebase — please
   tackle those yourself rather than via an agent.
 
-PRs that look unsupervised (no test evidence, identical text posted across multiple
-issues, stray agent-tooling files in the diff) get closed without a long back-and-forth
-— happy to take another look once that's addressed.
+Before opening a PR, a person must have reviewed the change. For a code change, `make all`
+must also have passed locally, including the Docker integration tests. Running part of the
+suite, or running it without Docker, doesn't count. If you can't do this, please comment on
+the issue and leave the PR for someone who can.
+
+PRs that don't meet this, or that look unsupervised (identical text posted across multiple
+issues, stray agent-tooling files in the diff), are closed without a full review. You're
+welcome to reopen once it's done.
+
+[AGENTS.md](AGENTS.md) gives AI agents the same rules as direct instructions.
 
 ## Development Setup
 

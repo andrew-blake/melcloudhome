@@ -1,5 +1,7 @@
 ## Summary
 
+<!-- How do you use MELCloud Home, and how does this change help you? -->
+
 ## AI Disclosure
 
 - [ ] No AI/agent tooling was used

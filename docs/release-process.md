@@ -93,7 +93,7 @@ Prepares v2.6.4: CHANGELOG entries and a README "What's New" paragraph for #400 
 ## AI Disclosure
 
 - [ ] No AI/agent tooling was used
-- [x] AI/agent tooling assisted; I reviewed and ran the change myself before submitting
+- [x] AI/agent tooling assisted; I reviewed the change and ran its tests myself before submitting
 
 ## Testing
 
