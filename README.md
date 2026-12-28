@@ -179,9 +179,9 @@ If changes made with the remote or MELCloud app take up to a minute to show in H
 
 ### Removing Old Devices
 
-Remove the old unit from your MELCloud Home account, or have the owner end
-its share. Wait for the next successful poll, then choose **Delete** on the
-old device's page in Home Assistant.
+Remove the old unit from your MELCloud Home account, or have the owner end its share. Wait for the next successful poll, then choose **Remove device** on the old device's page in Home Assistant. Older versions call it **Delete**.
+
+If the unit is still in your MELCloud Home account, Home Assistant refuses to remove it and shows "Failed to remove device entry, rejected by integration".
 
 ### Energy Sensor Shows Unknown
 
