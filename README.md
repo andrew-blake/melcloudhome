@@ -177,6 +177,12 @@ If changes made with the remote or MELCloud app take up to a minute to show in H
 - Verify the toggle is on: Settings → Devices & Services → MELCloud Home → Configure
 - Updates still arrive via 60-second polling even when the WebSocket is down
 
+### Removing Old Devices
+
+Remove the old unit from your MELCloud Home account, or have the owner end its share. Wait for the next successful poll, then open the old device's page in Home Assistant, click the three dots next to **Download diagnostics** and choose **Remove device**. Older versions call it **Delete**.
+
+If the unit is still in your MELCloud Home account, Home Assistant refuses to remove it and shows "Failed to remove device entry, rejected by integration".
+
 ### Energy Sensor Shows Unknown
 
 - Some units never report energy: on a multi-split, MELCloud can book the outdoor unit's energy to one indoor unit

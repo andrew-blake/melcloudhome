@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.device_registry import DeviceEntry
 
     from .coordinator import MELCloudHomeCoordinator
 
@@ -267,6 +268,37 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # token-only ``entry.data`` writes never tear the integration down.
 
     return True
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, config_entry: ConfigEntry, device_entry: DeviceEntry
+) -> bool:
+    """Allow manual removal of a unit absent from the last successful poll."""
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.helpers import device_registry as dr
+
+    from .const import DOMAIN
+
+    if (
+        config_entry.state is not ConfigEntryState.LOADED
+        or device_entry.entry_type is dr.DeviceEntryType.SERVICE
+        or len(device_entry.identifiers) != 1
+    ):
+        return False
+    domain, unit_id = next(iter(device_entry.identifiers))
+    if domain != DOMAIN or not unit_id or unit_id == config_entry.entry_id:
+        return False
+
+    entry_data = hass.data.get(DOMAIN, {}).get(config_entry.entry_id)
+    if not entry_data or (coordinator := entry_data.get("coordinator")) is None:
+        return False
+
+    context = coordinator.data
+    return context is not None and not any(
+        unit.id == unit_id
+        for building in context.buildings
+        for unit in (*building.air_to_air_units, *building.air_to_water_units)
+    )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
