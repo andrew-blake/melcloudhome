@@ -9,7 +9,6 @@ Run with: make test-integration
 
 from unittest.mock import MagicMock
 
-import aiohttp
 import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, SOURCE_RECONFIGURE
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
@@ -17,7 +16,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.melcloudhome.api.exceptions import (
+    ApiError,
     AuthenticationError,
+    LoginIncompleteError,
     ServiceUnavailableError,
 )
 from custom_components.melcloudhome.const import CONF_DEBUG_MODE, DOMAIN
@@ -126,6 +127,7 @@ async def test_reconfigure_flow_service_unavailable(
 async def test_reconfigure_flow_connection_error(
     hass: HomeAssistant,
     mock_melcloud_client: MagicMock,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test reconfigure flow with connection error."""
     entry = MockConfigEntry(
@@ -135,7 +137,9 @@ async def test_reconfigure_flow_connection_error(
     )
     entry.add_to_hass(hass)
 
-    mock_melcloud_client.login.side_effect = aiohttp.ClientError("Connection failed")
+    mock_melcloud_client.login.side_effect = LoginIncompleteError(
+        "Login stopped at PAR request: no route"
+    )
 
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
@@ -148,6 +152,7 @@ async def test_reconfigure_flow_connection_error(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
+    assert "Login stopped at PAR request: no route" in caplog.text
 
 
 @pytest.mark.asyncio
@@ -197,14 +202,15 @@ async def test_user_flow_invalid_auth(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("error", [LoginIncompleteError, ApiError])
 async def test_user_flow_connection_error(
     hass: HomeAssistant,
     mock_melcloud_client: MagicMock,
+    caplog: pytest.LogCaptureFixture,
+    error: type[Exception],
 ) -> None:
-    """Test user flow with connection error."""
-    from custom_components.melcloudhome.api.exceptions import ApiError
-
-    mock_melcloud_client.login.side_effect = ApiError("Cannot connect")
+    """A login that couldn't finish isn't blamed on the password, and is logged."""
+    mock_melcloud_client.login.side_effect = error("no route to host")
 
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
@@ -217,6 +223,7 @@ async def test_user_flow_connection_error(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
+    assert "no route to host" in caplog.text
 
 
 @pytest.mark.asyncio
@@ -272,6 +279,7 @@ async def test_user_flow_service_unavailable(
 async def test_user_flow_unexpected_error(
     hass: HomeAssistant,
     mock_melcloud_client: MagicMock,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test user flow with unexpected error."""
     mock_melcloud_client.login.side_effect = ValueError("Unexpected error")
@@ -287,6 +295,7 @@ async def test_user_flow_unexpected_error(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unknown"}
+    assert "ValueError: Unexpected error" in caplog.text
 
 
 @pytest.mark.asyncio
@@ -460,6 +469,7 @@ async def test_reauth_flow_service_unavailable(
 async def test_reauth_flow_connection_error(
     hass: HomeAssistant,
     mock_melcloud_client: MagicMock,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test reauth flow with connection error."""
     entry = MockConfigEntry(
@@ -469,7 +479,9 @@ async def test_reauth_flow_connection_error(
     )
     entry.add_to_hass(hass)
 
-    mock_melcloud_client.login.side_effect = aiohttp.ClientError("Connection failed")
+    mock_melcloud_client.login.side_effect = LoginIncompleteError(
+        "Login stopped at PAR request: no route"
+    )
 
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
@@ -487,6 +499,7 @@ async def test_reauth_flow_connection_error(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
+    assert "Login stopped at PAR request: no route" in caplog.text
 
 
 # Session cleanup tests - verify client.close() is always called
@@ -603,7 +616,9 @@ async def test_reauth_flow_closes_session_on_connection_error(
     )
     entry.add_to_hass(hass)
 
-    mock_melcloud_client.login.side_effect = aiohttp.ClientError("Connection failed")
+    mock_melcloud_client.login.side_effect = LoginIncompleteError(
+        "Login stopped at PAR request: no route"
+    )
 
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
@@ -664,7 +679,9 @@ async def test_reconfigure_flow_closes_session_on_connection_error(
     )
     entry.add_to_hass(hass)
 
-    mock_melcloud_client.login.side_effect = aiohttp.ClientError("Connection failed")
+    mock_melcloud_client.login.side_effect = LoginIncompleteError(
+        "Login stopped at PAR request: no route"
+    )
 
     result = await hass.config_entries.flow.async_init(
         DOMAIN,

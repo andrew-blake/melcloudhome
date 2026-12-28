@@ -9,6 +9,10 @@ class AuthenticationError(MELCloudHomeError):
     """Authentication failed or session expired."""
 
 
+class LoginIncompleteError(AuthenticationError):
+    """Login couldn't finish, so the password was neither accepted nor rejected."""
+
+
 class ApiError(MELCloudHomeError):
     """API request failed."""
 

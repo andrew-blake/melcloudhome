@@ -521,6 +521,46 @@ async def test_rejected_login_during_setup_starts_reauth(hass: HomeAssistant) ->
 
 
 @pytest.mark.asyncio
+async def test_refusal_after_a_good_login_retries_setup(hass: HomeAssistant) -> None:
+    """Login worked during setup, so HA retries without asking for the password."""
+    with patched_client([]) as client:
+        client.has_refresh_token = False
+        client.get_user_context = AsyncMock(side_effect=AuthenticationError("refused"))
+        entry = create_mock_entry()
+        entry.add_to_hass(hass)
+        await _set_up(hass, entry)
+
+        client.login.assert_awaited_once()
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+        assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
+@pytest.mark.asyncio
+async def test_refusals_after_a_good_login_keep_polling(hass: HomeAssistant) -> None:
+    """Polling carries on until MELCloud accepts requests, with no password prompt."""
+    with patched_client(_create_mock_user_context()) as client:
+        entry = create_mock_entry({CONF_ENABLE_WEBSOCKET: False})
+        entry.add_to_hass(hass)
+        await _set_up(hass, entry)
+        client.has_refresh_token = False
+        client.get_user_context.side_effect = AuthenticationError("refused")
+
+        async def poll(minutes: int) -> None:
+            async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=minutes))
+            await hass.async_block_till_done(wait_background_tasks=True)
+
+        for minutes in (2, 4, 6):  # two failures are tolerated, the third is not
+            await poll(minutes)
+        assert client.login.await_count == 3
+        assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+        client.get_user_context.side_effect = None
+        client.get_user_context.reset_mock()
+        await poll(8)
+        client.get_user_context.assert_awaited()
+
+
+@pytest.mark.asyncio
 @pytest.mark.skipif(
     "retry_after" not in inspect.signature(ConfigEntryNotReady.__init__).parameters,
     reason="this Home Assistant has no retry delay for setup",

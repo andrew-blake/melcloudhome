@@ -22,6 +22,7 @@ from freezegun import freeze_time
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from custom_components.melcloudhome.api.exceptions import AuthenticationError
 from custom_components.melcloudhome.api.parsing import parse_energy_report
 from custom_components.melcloudhome.const import CONF_ENABLE_WEBSOCKET
 
@@ -139,12 +140,16 @@ def _storage(
 
 async def _setup(
     hass: HomeAssistant, units: list, side_effect, storage: dict | None
-) -> None:
+) -> Any:
+    """Set up the units and run the startup fetch; returns the mocked client."""
+    clients = []
     context = create_mock_atw_user_context([create_mock_atw_building(units=units)])
 
     def configure(client: Any) -> None:
         client.atw = AsyncMock()
         client.atw.get_energy_report = AsyncMock(side_effect=side_effect)
+        client.has_refresh_token = False
+        clients.append(client)
 
     with patch(MOCK_STORE_PATH) as store_class:
         store = store_class.return_value
@@ -157,6 +162,7 @@ async def _setup(
             options={CONF_ENABLE_WEBSOCKET: False},
         )
         await hass.async_block_till_done(wait_background_tasks=True)
+    return clients[0]
 
 
 def _unit(time_zone: str | None = STOCKHOLM) -> Any:
@@ -468,3 +474,14 @@ async def test_all_windows_failing_leaves_energy_unknown(hass: HomeAssistant) ->
         hass.states.get(entity_id_for(hass, TEST_SENSOR_ENERGY_PRODUCED)).state
         == "unknown"
     )
+
+
+@freeze_time(FROZEN_NOW, real_asyncio=True)
+@pytest.mark.asyncio
+async def test_refusal_after_a_good_login_skips_the_second_day(
+    hass: HomeAssistant,
+) -> None:
+    """MELCloud can refuse the report although login works: log in once per unit."""
+    client = await _setup(hass, [_unit()], AuthenticationError("refused"), None)
+
+    assert client.login.await_count == 1

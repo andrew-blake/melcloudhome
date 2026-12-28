@@ -2,7 +2,7 @@
 
 This document lists hardware tested with the **MELCloud Home** Home Assistant custom integration.
 
-> **Note:** This integration is *unofficial* and targets **MELCloud Home** only, not the legacy **MELCloud** service.
+> **Note:** This integration is _unofficial_ and targets **MELCloud Home** only, not the legacy **MELCloud** service.
 
 ---
 
@@ -33,21 +33,21 @@ Air-to-Air systems are air conditioning units (wall-mounted, ducted, or console)
 
 ### Confirmed Working Models
 
-| Indoor Unit | WiFi Adapter | Type | Notes |
-|-------------|--------------|------|-------|
-| MSZ-AY20VKGP | MAC-577 | Wall split | |
-| MSZ-AY25VKGP | MAC-577 | Wall split | Energy tracking works |
-| MSZ-AY25VGK / VGK2 | MAC-597 | Wall split | Single or multi-split |
-| MSZ-AY35VKGP | MAC-577 | Wall split | |
-| MSZ-AY42VKGP | MAC-577 | Wall split | |
-| MSZ-AY50VGK | MAC-587 | Wall split | Energy tracking works |
-| MSZ-HR25VFK2 | MAC-597 | Wall split | |
-| MSZ-HR35VFK | MAC-577 | Wall split | |
-| MSZ-LN25VGWRAC | MAC-587 | Wall split | Multi-split |
-| MSZ-LN35VG2B | MAC-597 | Wall split | |
-| MFZ-KT50VG | MAC-587 | Console | |
+| Indoor Unit               | WiFi Adapter        | Type              | Notes                 |
+| ------------------------- | ------------------- | ----------------- | --------------------- |
+| MSZ-AY20VKGP              | MAC-577             | Wall split        |                       |
+| MSZ-AY25VKGP              | MAC-577             | Wall split        | Energy tracking works |
+| MSZ-AY25VGK / VGK2        | MAC-597             | Wall split        | Single or multi-split |
+| MSZ-AY35VKGP              | MAC-577             | Wall split        |                       |
+| MSZ-AY42VKGP              | MAC-577             | Wall split        |                       |
+| MSZ-AY50VGK               | MAC-587             | Wall split        | Energy tracking works |
+| MSZ-HR25VFK2              | MAC-597             | Wall split        |                       |
+| MSZ-HR35VFK               | MAC-577             | Wall split        |                       |
+| MSZ-LN25VGWRAC            | MAC-587             | Wall split        | Multi-split           |
+| MSZ-LN35VG2B              | MAC-597             | Wall split        |                       |
+| MFZ-KT50VG                | MAC-587             | Console           |                       |
 | PEAD-M50JA2 + SUZ-M50VAR2 | MAC-587 + PAR-41MAA | Ducted commercial | Energy tracking works |
-| PEAD-M71JAQ | MAC-587 | Ducted | |
+| PEAD-M71JAQ               | MAC-587             | Ducted            |                       |
 
 > **Note:** Model suffixes may vary by region (VG/VGK/VGK2). Similar models likely work but are untested.
 
@@ -92,10 +92,11 @@ ATW support is **production-ready** - Available in v2.0.0 and tested on real har
 
 ### Tested Models
 
-| Model | Controller | Features | Status |
-|-------|------------|----------|--------|
-| Ecodan | ERSC-VM2D | Full features (heating, cooling, energy) | ✅ Tested on real hardware |
-| Ecodan Hydrokit | EHSCVM2D | Heating only (no cooling, no energy) | ✅ Tested on real hardware |
+| Model                                           | Controller   | Features                                 | Status                               |
+| ----------------------------------------------- | ------------ | ---------------------------------------- | ------------------------------------ |
+| Ecodan                                          | ERSC-VM2D    | Full features (heating, cooling, energy) | ✅ Tested on real hardware           |
+| Ecodan Hydrokit                                 | EHSCVM2D     | Heating only (no cooling, no energy)     | ✅ Tested on real hardware           |
+| Ecodan ERST30D-VM2ED (outdoor unit SUZ-SWM60VA) | Not reported | Zone 1 and hot water                     | ✅ Reported working by a user (#455) |
 
 > **Note:** Feature availability auto-detected via device capabilities. See README.md ATW section for complete details.
 

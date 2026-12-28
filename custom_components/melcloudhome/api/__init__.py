@@ -6,6 +6,7 @@ from .const_shared import BASE_URL, USER_AGENT
 from .exceptions import (
     ApiError,
     AuthenticationError,
+    LoginIncompleteError,
     MELCloudHomeError,
     ServiceUnavailableError,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "ApiError",
     "AuthenticationError",
     "Building",
+    "LoginIncompleteError",
     "MELCloudHomeAuth",
     "MELCloudHomeClient",
     "MELCloudHomeError",
