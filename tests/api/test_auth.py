@@ -6,16 +6,21 @@ and session handling. All tests use mocked HTTP (not VCR).
 
 import asyncio
 import contextlib
+import re
 import time
+import traceback
 from collections.abc import AsyncIterator
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import aiohttp
 import pytest
 import pytest_asyncio
 
 from custom_components.melcloudhome.api.auth import MELCloudHomeAuth
 from custom_components.melcloudhome.api.exceptions import (
     AuthenticationError,
+    LoginIncompleteError,
     ServiceUnavailableError,
 )
 from custom_components.melcloudhome.api.pacing import RequestPacer
@@ -296,7 +301,7 @@ class TestPARRequest:
 
     @pytest.mark.asyncio
     async def test_par_failure_raises(self, request_pacer) -> None:
-        """PAR returning non-201 should raise AuthenticationError."""
+        """PAR returning non-201 is no verdict on the password."""
         auth = MELCloudHomeAuth(request_pacer=request_pacer)
 
         mock_response = MagicMock()
@@ -310,7 +315,7 @@ class TestPARRequest:
         try:
             with (
                 patch.object(auth, "_ensure_session", return_value=mock_session),
-                pytest.raises(AuthenticationError, match="PAR request failed"),
+                pytest.raises(LoginIncompleteError, match=r"PAR request.*HTTP 400"),
             ):
                 await auth.login("test@example.com", "password")
         finally:
@@ -549,8 +554,6 @@ class TestExistingSessionLogin:
         self, request_pacer
     ) -> None:
         """aiohttp throws NonHttpUrlRedirectClientError for melcloudhome:// redirect."""
-        import aiohttp
-
         auth = MELCloudHomeAuth(request_pacer=request_pacer)
 
         par_response = MagicMock()
@@ -594,6 +597,203 @@ class TestExistingSessionLogin:
             assert auth.access_token == "new-access-token"
         finally:
             await auth.close()
+
+
+COGNITO_LOGIN = "https://pool.auth.eu-west-1.amazoncognito.com/login"
+CANNOT_RESOLVE = aiohttp.ClientConnectorDNSError(
+    MagicMock(host="auth.melcloudhome.com", port=443, ssl=True),
+    OSError(8, "Name does not resolve"),
+)
+CALLBACK_PAGE = '<a href="/connect/authorize/callback?request_uri=TEST">'
+
+
+def _reply(
+    status: int = 200,
+    *,
+    url: str = "",
+    text: str = "",
+    json: Any = None,
+    location: str = "",
+    error: Exception | None = None,
+) -> MagicMock:
+    """Fake one aiohttp response, or the error raised while waiting for it."""
+    reply = MagicMock(status=status, url=url, headers={"Location": location})
+    reply.text = AsyncMock(return_value=text)
+    reply.json = AsyncMock(return_value=json)
+    reply.__aenter__ = AsyncMock(return_value=reply, side_effect=error)
+    reply.__aexit__ = AsyncMock(return_value=None)
+    return reply
+
+
+def _par() -> MagicMock:
+    return _reply(201, json={"request_uri": "urn:TEST"})
+
+
+def _login_page() -> MagicMock:
+    return _reply(url=COGNITO_LOGIN, text='<input name="_csrf" value="token">')
+
+
+async def _login_error(
+    request_pacer: RequestPacer, posts: list[MagicMock], gets: list[MagicMock]
+) -> AuthenticationError:
+    """Run a real login against faked replies and return the error it raises."""
+    auth = MELCloudHomeAuth(request_pacer=request_pacer)
+    session = MagicMock(
+        post=MagicMock(side_effect=posts), get=MagicMock(side_effect=gets)
+    )
+    try:
+        with (
+            patch.object(auth, "_ensure_session", return_value=session),
+            pytest.raises(AuthenticationError) as caught,
+        ):
+            await auth.login("test@example.com", "password")
+    finally:
+        await auth.close()
+    error: AuthenticationError = caught.value
+    return error
+
+
+class TestLoginFailureCause:
+    """Only a rejected password may be reported as one (#455, #151)."""
+
+    @pytest.mark.asyncio
+    async def test_rejected_password(self, request_pacer) -> None:
+        """Landing back on the Cognito login page means the password was refused."""
+        err = await _login_error(
+            request_pacer, [_par(), _reply(url=COGNITO_LOGIN)], [_login_page()]
+        )
+        assert not isinstance(err, LoginIncompleteError)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("posts", "gets", "cause"),
+        [
+            pytest.param(
+                [_reply(error=CANNOT_RESOLVE)],
+                [],
+                "PAR request.*Cannot connect to host auth.melcloudhome.com",
+                id="network",
+            ),
+            pytest.param(
+                [_reply(error=TimeoutError())],
+                [],
+                "PAR request.*TimeoutError",
+                id="timeout",
+            ),
+            pytest.param(
+                [_reply(201, json={})], [], "PAR request.*KeyError", id="malformed"
+            ),
+            pytest.param(
+                [_par()],
+                [_reply(url=COGNITO_LOGIN, text="maintenance")],
+                "login page.*HTTP 200 from pool.auth.*/login",
+                id="login-page-without-form",
+            ),
+            pytest.param(
+                [_par()],
+                [_reply(url="https://auth.melcloudhome.com/terms?a=1", text="terms")],
+                "login page.*HTTP 200 from auth.melcloudhome.com/terms",
+                id="unexpected-page",
+            ),
+            pytest.param(
+                [_par(), _reply(403, url=COGNITO_LOGIN)],
+                [_login_page()],
+                "password.*HTTP 403",
+                id="cognito-403",
+            ),
+            pytest.param(
+                [_par(), _reply(429, url=COGNITO_LOGIN)],
+                [_login_page()],
+                "password.*HTTP 429",
+                id="cognito-429",
+            ),
+            pytest.param(
+                [_par(), _reply(url="https://auth.melcloudhome.com/terms")],
+                [_login_page()],
+                "password.*HTTP 200 from auth.melcloudhome.com/terms",
+                id="no-code-after-password",
+            ),
+            pytest.param(
+                [_par(), _reply(url="https://auth/x", text=CALLBACK_PAGE)],
+                [_login_page(), _reply(503)],
+                "callback.*HTTP 503",
+                id="callback-without-redirect",
+            ),
+            pytest.param(
+                [_par(), _reply(url="https://auth/x", text=CALLBACK_PAGE)],
+                [_login_page(), _reply(302, location="/next"), _reply(400)],
+                "callback.*HTTP 400",
+                id="callback-second-hop",
+            ),
+            pytest.param(
+                [_par(), _reply(url="https://auth/x?code=C"), _reply(400)],
+                [_login_page()],
+                "token exchange.*HTTP 400",
+                id="token-exchange",
+            ),
+        ],
+    )
+    async def test_other_failures_are_incomplete_logins(
+        self, request_pacer, posts, gets, cause
+    ) -> None:
+        """Any other failure names its step and cause."""
+        err = await _login_error(request_pacer, posts, gets)
+        assert isinstance(err, LoginIncompleteError)
+        assert re.search(cause, str(err)), str(err)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("posts", "gets"),
+        [
+            pytest.param(
+                [
+                    _par(),
+                    _reply(
+                        error=aiohttp.NonHttpUrlRedirectClientError(
+                            "melcloudhome://?code=SECRETCODE&state=s"
+                        )
+                    ),
+                ],
+                [_login_page()],
+                id="password-post-redirects-to-app",
+            ),
+            pytest.param(
+                [_par()],
+                [_reply(url="https://auth/x?ReturnUrl=%2Fcb%3Fa%26code%3DSECRETCODE")],
+                id="encoded-code-in-page-url",
+            ),
+            pytest.param(
+                [_par(), _reply(url="https://auth/x", text=CALLBACK_PAGE)],
+                [
+                    _login_page(),
+                    _reply(302, location="/next?code=SECRETCODE"),
+                    _reply(
+                        error=aiohttp.ConnectionTimeoutError(
+                            "Connection timeout to host https://auth/next?code=SECRETCODE"
+                        )
+                    ),
+                ],
+                id="timeout-quotes-url",
+            ),
+            pytest.param(
+                [_par()],
+                [
+                    _reply(
+                        error=aiohttp.NonHttpUrlRedirectClientError(
+                            "app://x?ReturnUrl=%26code%3DSECRETCODE"
+                        )
+                    )
+                ],
+                id="encoded-code-in-redirect",
+            ),
+        ],
+    )
+    async def test_login_code_never_reaches_the_error(
+        self, request_pacer, posts, gets
+    ) -> None:
+        """Neither the message nor its traceback may carry a login code."""
+        err = await _login_error(request_pacer, posts, gets)
+        assert "SECRETCODE" not in "".join(traceback.format_exception(err))
 
 
 class TestMultipleAuthInstances:

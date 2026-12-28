@@ -17,6 +17,7 @@ from typing import Any
 from homeassistant.exceptions import ConfigEntryAuthFailed
 
 from .api.client import MELCloudHomeClient
+from .api.exceptions import AuthenticationError
 from .api.models import AirToAirUnit, AirToWaterUnit
 from .api.parsing import Reading
 
@@ -68,8 +69,9 @@ class WifiSignalTracker:
         A failed fetch and an empty response both keep the previous reading:
         on this endpoint an empty response is the server withholding data it
         has already served (ADR-028's carve-out from ADR-020). An auth failure
-        (ConfigEntryAuthFailed) is recorded like any other, then stops the
-        batch: each remaining unit would attempt its own full login.
+        (a failed login, or a refusal after a good one) is recorded like any
+        other, then stops the batch: each remaining unit would attempt its own
+        full login.
 
         Logs one WARNING when a unit starts failing and one when it recovers.
         _execute_with_retry still logs each 5xx (WARNING) and ApiError (ERROR)
@@ -102,7 +104,9 @@ class WifiSignalTracker:
                         unit.name,
                         state.last_error,
                     )
-                if isinstance(err, ConfigEntryAuthFailed):
+                if isinstance(err, ConfigEntryAuthFailed) or isinstance(
+                    err.__cause__, AuthenticationError
+                ):
                     break
                 continue
 
