@@ -11,15 +11,13 @@
 
 Home Assistant custom integration for **MELCloud Home**.
 
-## What's New in v2.7.0
+## What's New in v2.8.0
 
-**Entity names set before Home Assistant 2026.11 are kept if this version is installed before Home Assistant first starts on 2026.11.** Home Assistant 2026.11 puts the device name in front of entity names, and saves the earlier name of any renamed entity. Earlier versions of this integration made Home Assistant forget those saved names when it first starts on 2026.11 ([#403](https://github.com/andrew-blake/melcloudhome/issues/403)). Names that were already forgotten can't be brought back.
+**Old devices can be removed one at a time.** Once a unit is no longer in the MELCloud Home account, its device can be removed in Home Assistant without deleting the whole integration ([#444](https://github.com/andrew-blake/melcloudhome/issues/444)). The steps are under [Removing Old Devices](#removing-old-devices).
 
-**New devices are named after the unit in the MELCloud Home account.** Home Assistant builds their entity IDs from the chosen area, the device name and the entity name. Existing entity IDs don't change, so automations keep working.
+**Connection problems are no longer reported as a wrong password.** When login fails because of a network problem, the setup and re-authentication screens show a connection error. Home Assistant also no longer asks for the password when MELCloud refuses a request straight after a successful login ([#459](https://github.com/andrew-blake/melcloudhome/pull/459)).
 
-**Some default labels change.** An air conditioner's climate entity now shows the device's name. The A/C fan and the heat pump's system power switch, tank and zones are named in the Home Assistant language.
-
-**Outdoor temperature on air-to-air units updates again.** On 30 November 2026 MELCloud changed the report this temperature is read from. The sensor stopped updating, then showed `unknown` once Home Assistant restarted ([#423](https://github.com/andrew-blake/melcloudhome/issues/423)). An idle unit's reading can be from the previous day. The `last_reading` attribute shows when it was taken.
+**Polish, Ukrainian and Russian translations are added.** Thanks to @szymek-byte for Polish and @sevii-ia for Ukrainian and Russian.
 
 See [CHANGELOG.md](CHANGELOG.md) for full history.
 

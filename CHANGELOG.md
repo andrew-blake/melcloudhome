@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-29
+
+### Added
+
+- An old device can be removed from its page in Home Assistant once its unit is no longer in the MELCloud Home account. Previously the only way was to delete the whole integration. A unit that is still in the account can't be removed. The steps are in the README under "Removing Old Devices". (thanks @sevii-ia, #444)
+- Polish translation (thanks @szymek-byte), and Ukrainian and Russian translations (thanks @sevii-ia)
+
+### Fixed
+
+- The setup and re-authentication screens showed "Invalid email or password" when login failed because of a network error, a timeout or an unexpected reply from MELCloud. They now show a connection error, and the Home Assistant log says where login stopped. (#459)
+- When MELCloud refused a request straight after a successful login, Home Assistant asked for the password and stopped updating until it was entered. The integration now keeps polling and recovers by itself. (#459)
+- When MELCloud couldn't be reached or returned an error at startup, Home Assistant showed "Failed to fetch initial data. Please try again later." It now shows the cause, such as a timeout. On Home Assistant 2026.11 and later, it waits at least two minutes before retrying after a MELCloud server error. (#449)
+- The `melcloudhome.force_refresh` action failed when it found a new unit in the MELCloud Home account. It now completes. (#442)
+
 ## [2.7.0] - 2026-12-03
 
 ### Fixed
