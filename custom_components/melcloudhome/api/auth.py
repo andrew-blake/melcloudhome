@@ -245,9 +245,9 @@ class MELCloudHomeAuth:
             True if authentication successful
 
         Raises:
-            AuthenticationError: If authentication fails
-            LoginIncompleteError: If login couldn't finish for any reason other
-                than a rejected password
+            AuthenticationError: If login ends on a Cognito page: a rejected
+                password, or a page we can't tell apart from one (a lockout)
+            LoginIncompleteError: If login couldn't finish for another reason
             ServiceUnavailableError: If server returns 5xx
         """
         _LOGGER.debug(
@@ -416,7 +416,8 @@ class MELCloudHomeAuth:
 
                     body = await resp.text()
 
-                    # Still on Cognito: it rejected the password
+                    # Still on Cognito: treated as a rejected password, though a
+                    # lockout or forced reset would also end here
                     parsed = urlparse(final_url)
                     if parsed.hostname and parsed.hostname.endswith(
                         COGNITO_DOMAIN_SUFFIX

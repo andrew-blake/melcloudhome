@@ -521,6 +521,21 @@ async def test_rejected_login_during_setup_starts_reauth(hass: HomeAssistant) ->
 
 
 @pytest.mark.asyncio
+async def test_refusal_after_a_good_login_retries_setup(hass: HomeAssistant) -> None:
+    """Login worked during setup, so HA retries without asking for the password."""
+    with patched_client([]) as client:
+        client.has_refresh_token = False
+        client.get_user_context = AsyncMock(side_effect=AuthenticationError("refused"))
+        entry = create_mock_entry()
+        entry.add_to_hass(hass)
+        await _set_up(hass, entry)
+
+        client.login.assert_awaited_once()
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+        assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
+@pytest.mark.asyncio
 async def test_refusals_after_a_good_login_keep_polling(hass: HomeAssistant) -> None:
     """Polling carries on until MELCloud accepts requests, with no password prompt."""
     with patched_client(_create_mock_user_context()) as client:

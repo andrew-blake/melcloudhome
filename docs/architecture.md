@@ -103,7 +103,7 @@ graph LR
 
 **Key Points:**
 
-- **Single coordinator** drives state polling and owns session recovery (`_run_with_reauth`)
+- **Single coordinator** drives state polling and owns session recovery (`_execute_with_retry`)
 - **Control client layer** applies each accepted write to the coordinator's copy of the unit and notifies entities, plus HA validation and debounced refresh; it delegates every API call through `Coord.execute_with_retry`
 - **Single API client** provides unified interface to the MELCloud mobile API, plus proactive token refresh (60s pre-expiry buffer)
 - **Shared auth** — one OAuth session (access + refresh tokens) for all endpoints
@@ -220,7 +220,7 @@ Home Assistant and the user own entity IDs and names; the integration supplies n
 
 ## Device Type Control Flow
 
-Sequence diagram showing complete flow from authentication through control operations. Control clients delegate to the coordinator's `execute_with_retry` wrapper, so session recovery stays centralised on the Coordinator (`_run_with_reauth`). The API client handles proactive token refresh itself.
+Sequence diagram showing complete flow from authentication through control operations. Control clients delegate to the coordinator's `execute_with_retry` wrapper, so session recovery stays centralised on the Coordinator (`_execute_with_retry`). The API client handles proactive token refresh itself.
 
 ```mermaid
 sequenceDiagram
@@ -346,7 +346,7 @@ sequenceDiagram
 
 ## Integration Layer Architecture
 
-Shows the control client layer that sits between the coordinator and API client, applying each accepted write to the coordinator's device state, HA-specific validation, and debounced refresh. Session recovery lives on the coordinator (`_run_with_reauth`) — see the Device Type Control Flow sequence diagram above.
+Shows the control client layer that sits between the coordinator and API client, applying each accepted write to the coordinator's device state, HA-specific validation, and debounced refresh. Session recovery lives on the coordinator (`_execute_with_retry`) — see the Device Type Control Flow sequence diagram above.
 
 ```mermaid
 graph TD
@@ -368,7 +368,7 @@ graph TD
     style ControlATW fill:#f0ffe1,stroke:#7cb342
     style APIClient fill:#e1f5ff,stroke:#039be5
 
-    note0["Coordinator:<br/>- State polling (60s)<br/>- Telemetry timers (30m / 60m)<br/>- Re-auth ladder via _run_with_reauth<br/>- WebSocket listener lifecycle (default on)"]
+    note0["Coordinator:<br/>- State polling (60s)<br/>- Telemetry timers (30m / 60m)<br/>- Re-auth ladder via _execute_with_retry<br/>- WebSocket listener lifecycle (default on)"]
     note1["Control Layer:<br/>- Immediate state update after a write<br/>- HA validation<br/>- Debounced refresh<br/>- Delegates via execute_with_retry"]
     note2["API Layer:<br/>- HTTP/Bearer auth<br/>- Proactive token refresh<br/>- Device facades"]
 
@@ -381,7 +381,7 @@ graph TD
 **Key Points:**
 
 - **Two separate control client files**: `control_client_ata.py` and `control_client_atw.py`.
-- **Coordinator owns session recovery + retry**: the re-auth ladder is in `_run_with_reauth` on the coordinator; control clients never catch `AuthenticationError` themselves.
+- **Coordinator owns session recovery + retry**: the re-auth ladder is in `_execute_with_retry` on the coordinator; control clients never catch `AuthenticationError` themselves.
 - **Control clients own the immediate state update + validation + debouncing**: they apply each accepted write to the coordinator's copy of the unit and notify entities, validate HA-side preconditions, and coalesce rapid refreshes. Every command reaches the API; `RequestPacer` is the only thing spacing them (ADR-026).
 - **API client owns HTTP/auth/facades**: Bearer injection, proactive token refresh, and the `client.ata.*` / `client.atw.*` device facades.
 - **All operations flow Coord → CtrlClient → Coord.execute_with_retry → APIClient**: control clients never call the API client directly.

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.exceptions import ConfigEntryAuthFailed
 
 from .api.client_atw import ATWControlClient
+from .api.exceptions import AuthenticationError
 from .api.models import UserContext
 from .api.models_atw import AirToWaterUnit
 from .api.parsing import energy_report_windows
@@ -134,9 +135,13 @@ class ATWEnergyTracker(EnergyTrackerBase):
                     ),
                     f"get_energy_report({unit.name})",
                 )
-            except ConfigEntryAuthFailed:
-                raise  # the caller (async_update_energy_data) logs it and moves on to the next unit
             except Exception as err:
+                if isinstance(err, ConfigEntryAuthFailed) or isinstance(
+                    err.__cause__, AuthenticationError
+                ):
+                    # The other day would log in again. The caller
+                    # (async_update_energy_data) logs it and tries the next unit.
+                    raise
                 _LOGGER.warning(
                     "Energy report for ATW unit %s (%s to %s) failed, skipping that day this poll: %s",
                     unit.name,
