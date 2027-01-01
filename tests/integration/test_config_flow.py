@@ -36,6 +36,7 @@ async def test_reconfigure_flow_success(
     # Setup existing entry
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "old_password"},
         unique_id="test@example.com",
     )
@@ -73,6 +74,7 @@ async def test_reconfigure_flow_invalid_auth(
     """Test reconfigure flow with invalid credentials."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "old_password"},
         unique_id="test@example.com",
     )
@@ -103,6 +105,7 @@ async def test_reconfigure_flow_service_unavailable(
     """Test reconfigure flow shows service unavailable on 5xx server error."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "old_password"},
         unique_id="test@example.com",
     )
@@ -132,6 +135,7 @@ async def test_reconfigure_flow_connection_error(
     """Test reconfigure flow with connection error."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "old_password"},
         unique_id="test@example.com",
     )
@@ -646,6 +650,7 @@ async def test_reconfigure_flow_closes_session_on_auth_error(
     """Test that client session is closed during reconfigure when authentication fails."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "old_password"},
         unique_id="test@example.com",
     )
@@ -674,6 +679,7 @@ async def test_reconfigure_flow_closes_session_on_connection_error(
     """Test that client session is closed during reconfigure when connection fails."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         data={CONF_EMAIL: "test@example.com", CONF_PASSWORD: "old_password"},
         unique_id="test@example.com",
     )
